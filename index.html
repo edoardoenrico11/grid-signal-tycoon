@@ -1,59 +1,1829 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grid &amp; Signal — AI/Telco Reactor</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GridVolt: Energy Sector Tycoon</title>
 <style>
-:root{--bg:#06090d;--panel:#0c1219;--line:#1c2a37;--txt:#c6d5e4;--dim:#69809a;--green:#35e08a;--amber:#ffb020;--red:#ff4d4d;--cyan:#35d0ff;--violet:#a78bfa}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}body{background:radial-gradient(circle at 50% -10%,#101d2b,#06090d 62%);color:var(--txt);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;overflow:hidden;user-select:none}#app{display:flex;flex-direction:column;height:100vh;height:100dvh}header{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;background:#0a1017;border-bottom:1px solid var(--line)}.hitem{min-width:96px;flex:1 1 96px}.hlab{font-size:9.5px;letter-spacing:.09em;color:var(--dim);display:flex;justify-content:space-between}.hlab span{color:var(--txt);font-size:10px}.hbig{font-size:15px;font-weight:700}.hbar{height:6px;background:#0a1119;border:1px solid var(--line);border-radius:3px;overflow:hidden;margin-top:3px}.hbar>i{display:block;height:100%;width:0%;transition:width .12s linear}.hctrl{display:flex;gap:5px;margin-left:auto}button{font-family:inherit;font-size:11px;color:var(--txt);background:#131d28;border:1px solid var(--line);border-radius:5px;padding:5px 8px;cursor:pointer;transition:.12s}button:hover:not(:disabled){background:#1b2a39;border-color:#2f465e;color:#fff}button:disabled{opacity:.35;cursor:not-allowed}button.on{background:#1d4a35;border-color:var(--green);color:#b8ffd9}main{flex:1;display:flex;gap:9px;padding:9px;min-height:0;overflow:hidden}.stage{flex:1;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0}.canvasWrap{position:relative;width:100%;max-width:min(64vh,100%);aspect-ratio:1/1}canvas{width:100%;height:100%;display:block;border-radius:9px;border:1px solid var(--line);box-shadow:0 0 34px rgba(0,180,255,.06),inset 0 0 60px rgba(0,0,0,.6);cursor:crosshair}.tip{position:absolute;pointer-events:none;display:none;background:rgba(6,12,18,.96);border:1px solid #2b4055;border-radius:6px;padding:7px 9px;font-size:10.5px;line-height:1.55;white-space:nowrap;box-shadow:0 6px 24px #000c}.palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;width:100%;max-width:min(64vh,100%)}.pcell{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:6px;border:1px solid var(--line);background:#0e1721;font-size:9px}.pcell .psym{font-size:17px}.pcell .pname{color:#9fb4c9}.pcell .pcost{color:var(--amber)}.pcell.sel{border-color:var(--cyan);background:#10222e}.pcell:disabled{opacity:.28}.toolrow{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.side{width:322px;flex:0 0 322px;display:flex;flex-direction:column;gap:8px;min-height:0}.tabs{display:flex;gap:4px}.tabs button{flex:1}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px;overflow-y:auto;flex:1;min-height:0}.ptitle{font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin-bottom:7px}.upg{border:1px solid var(--line);border-radius:6px;padding:6px 7px;margin-bottom:6px;background:#0a1219}.upgTop{display:flex;justify-content:space-between}.uname{font-size:11px}.ulvl{font-size:9.5px;color:var(--cyan)}.ubtn{width:100%;margin-top:5px;font-size:10px}.upg.maxed{border-color:#1e4a35;background:#0a1a14}.cbar{height:8px;background:#0a1119;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:5px 0}.cbar>i{display:block;height:100%;background:var(--amber);width:0}.small{font-size:9.5px;color:var(--dim);line-height:1.5}.row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}textarea{width:100%;height:80px;background:#070d13;color:#9fb4c9;border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:9.5px;padding:6px;resize:vertical}@media(max-width:860px){main{flex-direction:column;overflow-y:auto}.side{width:100%;flex:0 0 auto}.canvasWrap,.palette{max-width:100%}body{overflow:auto}#app{height:auto;min-height:100dvh}}
+:root {
+  --bg: #0e1318;
+  --panel: #161d24;
+  --panel2: #1f2933;
+  --border: #2f3e4d;
+  --text: #e6edf3;
+  --muted: #8b9bb0;
+  --accent: #38bdf8;
+  --money: #fbbf24;
+  --heat: #fb7185;
+  --elec: #4ade80;
+  --rp: #a78bfa;
+  --warn: #f97316;
+  --danger: #ef4444;
+  --cell: 56px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+button {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.15s;
+}
+button:hover:not(:disabled) { border-color: var(--accent); background: #263340; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.active { background: #0c4a6e; border-color: var(--accent); color: #fff; }
+button.danger { background: #450a0a; border-color: var(--danger); }
+button.success { background: #052e16; border-color: var(--elec); }
+button.gold { background: #451a03; border-color: var(--money); color: var(--money); }
+
+/* TOP BAR */
+#topbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.5px; color: var(--accent); }
+.res-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.res-pill {
+  background: #0b0f14;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.res-val { font-weight: 700; }
+.res-rate { font-size: 11px; color: var(--muted); }
+.top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* MAIN LAYOUT */
+#main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+#sidebar-left {
+  width: 265px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 10;
+}
+#sidebar-right {
+  width: 265px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 10px;
+  gap: 10px;
+  z-index: 10;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: #10161c;
+}
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 7px 2px;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel); font-weight: 600; }
+.build-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.build-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.12s;
+}
+.build-card:hover:not(.locked) { border-color: var(--accent); transform: translateX(2px); }
+.build-card.selected { border-color: var(--elec); background: #132c22; }
+.build-card.locked { opacity: 0.45; cursor: not-allowed; }
+.b-icon {
+  width: 34px; height: 34px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.12);
+}
+.b-info { flex: 1; min-width: 0; }
+.b-name { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-sub { font-size: 10px; color: var(--muted); }
+.b-cost { font-size: 11px; color: var(--money); font-weight: 700; }
+
+/* MAP VIEWPORT */
+#map-viewport {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, #152230 0%, #0b1016 70%);
+  cursor: grab;
+  touch-action: none;
+}
+#map-viewport:active { cursor: grabbing; }
+#map-world {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform-origin: center center;
+}
+#grid-container {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  background: #1b2836;
+  padding: 6px;
+  border-radius: 8px;
+  border: 2px solid #2b4257;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+}
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  background: #13202b;
+  border: 1px solid #1e3142;
+  border-radius: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+.cell:hover { border-color: var(--accent); background: #192b3a; }
+.cell.locked-land {
+  background: repeating-linear-gradient(45deg, #0b1117, #0b1117 6px, #121b24 6px, #121b24 12px);
+  border-color: #192430;
+  color: #4b5d73;
+  font-size: 10px;
+}
+.cell.preview-ok { background: rgba(74, 222, 128, 0.25) !important; border-color: var(--elec) !important; }
+.cell.preview-bad { background: rgba(239, 68, 68, 0.3) !important; border-color: var(--danger) !important; }
+.cell.selected-cell { box-shadow: inset 0 0 0 2px #fff, 0 0 12px var(--accent); z-index: 4; }
+.cell.linked-cell { box-shadow: inset 0 0 0 2px var(--heat); }
+.cell.broken { animation: pulseRed 1s infinite; }
+@keyframes pulseRed {
+  0%,100% { box-shadow: inset 0 0 0 2px var(--danger); }
+  50% { box-shadow: inset 0 0 14px var(--danger); }
+}
+
+.entity {
+  width: 86%; height: 86%;
+  border-radius: 4px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative;
+  font-size: 20px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), inset 0 -2px 0 rgba(0,0,0,0.35);
+}
+.entity .lvl-badge {
+  position: absolute; top: 1px; right: 2px;
+  font-size: 9px; font-weight: 800;
+  background: rgba(0,0,0,0.7); color: #fff;
+  padding: 0 3px; border-radius: 3px;
+}
+.entity .hp-bar {
+  position: absolute; bottom: 2px; left: 4px; right: 4px; height: 3px;
+  background: rgba(0,0,0,0.6); border-radius: 2px; overflow: hidden;
+}
+.entity .hp-fill { height: 100%; background: var(--elec); transition: width 0.2s; }
+.entity .spin { display: inline-block; animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.obstacle { font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
+
+#conn-svg {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.flow-line {
+  stroke: var(--heat);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  animation: dash 0.8s linear infinite;
+  opacity: 0.85;
+}
+.flow-line.elec { stroke: var(--elec); }
+@keyframes dash { to { stroke-dashoffset: -12; } }
+
+/* MAP CONTROLS */
+#map-controls {
+  position: absolute;
+  bottom: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px;
+  background: rgba(22, 29, 36, 0.9);
+  border: 1px solid var(--border);
+  padding: 5px 8px; border-radius: 8px;
+  backdrop-filter: blur(4px);
+  z-index: 15;
+}
+
+/* EVENT BANNER */
+#event-banner {
+  position: absolute;
+  top: 10px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(90deg, #451a03, #78350f);
+  border: 1px solid var(--money);
+  color: #fff;
+  padding: 5px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  display: none; align-items: center; gap: 8px;
+  z-index: 15;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* BOTTOM BAR */
+#bottombar {
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding: 5px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  gap: 10px;
+}
+#toast-area { display: flex; gap: 8px; align-items: center; overflow: hidden; white-space: nowrap; }
+.toast {
+  background: #1e293b; border: 1px solid var(--accent);
+  color: #fff; padding: 2px 8px; border-radius: 4px;
+}
+
+/* RIGHT PANEL CARDS */
+.card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px;
+}
+.card h3 { font-size: 12px; margin-bottom: 6px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+.stat-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 11px; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+.stat-row:last-child { border-bottom: none; }
+.progress-bar { height: 7px; background: #0d1318; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.progress-fill { height: 100%; background: var(--accent); transition: width 0.2s; }
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+  padding: 12px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%; max-width: 860px;
+  max-height: 88vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.8);
+}
+.modal-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  background: #11171d;
+}
+.modal-body { padding: 14px; overflow-y: auto; flex: 1; }
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.tech-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px; padding: 9px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+}
+.tech-card.done { border-color: var(--elec); background: #0f2419; }
+.tech-card.locked { opacity: 0.5; }
+.badge {
+  font-size: 10px; padding: 1px 6px; border-radius: 10px;
+  background: #0d1318; border: 1px solid var(--border); color: var(--muted);
+}
+
+/* TOOLTIP */
+#tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(13, 19, 24, 0.96);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 11px;
+  z-index: 200;
+  display: none;
+  max-width: 220px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  #sidebar-left, #sidebar-right {
+    position: absolute; top: 0; bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+  }
+  #sidebar-right { left: auto; right: 0; transform: translateX(100%); }
+  #sidebar-left.mobile-open, #sidebar-right.mobile-open { transform: translateX(0); }
+  .mobile-toggle { display: inline-flex !important; }
+}
+.mobile-toggle { display: none; }
 </style>
 </head>
-<body><div id="app">
-<header><div class="hitem"><div class="hlab">ENERGIA<span id="mwTxt">0/0 MW</span></div><div class="hbar"><i id="mwBar"></i></div></div><div class="hitem"><div class="hlab">BANDA<span id="bwTxt">0/0 Gbps</span></div><div class="hbar"><i id="bwBar"></i></div></div><div class="hitem"><div class="hlab">CALORE<span id="htTxt">0 °C</span></div><div class="hbar"><i id="htBar"></i></div></div><div class="hitem"><div class="hlab">CREDITI</div><div class="hbig" id="crTxt">0</div></div><div class="hitem"><div class="hlab">FLOPS<span id="flRate">+0/s</span></div><div class="hbig" id="flTxt">0</div></div><div class="hitem"><div class="hlab">STABILITÀ<span id="stTxt">100%</span></div><div class="hbar"><i id="stBar"></i></div></div><div class="hctrl"><button id="btnPause">⏸</button><button id="btnSpeed">×1</button><button id="btnMute">🔊</button></div></header>
-<main><div class="stage"><div class="canvasWrap"><canvas id="grid"></canvas><div class="tip" id="tip"></div></div><div class="palette" id="palette"></div><div class="toolrow"><button id="toolPlace" class="on">✚ Piazza</button><button id="toolErase">✖ Cancella</button><button id="toolSwap">⇄ Scambia</button><button id="btnFill">▦ Riempi</button><button id="btnRotate">⟳ Ruota</button></div></div><div class="side"><div class="tabs"><button id="tabUpg" class="on">RICERCA</button><button id="tabCon">CONTRATTI</button><button id="tabSys">SISTEMA</button></div><div class="panel" id="panelUpg"><div class="ptitle">UPGRADE</div><div id="upgList"></div></div><div class="panel" id="panelCon" style="display:none"><div class="ptitle">CONTRATTO</div><div id="contractBox"></div><div class="ptitle" style="margin-top:14px">STATISTICHE</div><div id="statsBox" class="small"></div></div><div class="panel" id="panelSys" style="display:none"><div class="ptitle">PRESET</div><div class="row"><button data-preset="starter">Starter</button><button data-preset="cross">Croce</button><button data-preset="empty">Svuota</button></div><div class="ptitle">PRESTIGIO</div><div class="small" id="prestigeInfo"></div><button id="btnPrestige" style="width:100%;margin-top:6px">⟲ REBOOT RETE</button><div class="ptitle" style="margin-top:14px">SALVATAGGIO</div><div class="row"><button id="btnSave">💾 Salva</button><button id="btnExport">⬆ Esporta</button><button id="btnImport">⬇ Importa</button><button id="btnReset">☠ Reset</button></div><textarea id="saveBox"></textarea></div></div></main></div>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="brand">
+    <button class="mobile-toggle" onclick="toggleDrawer('left')">🏗️</button>
+    <span>⚡ GRIDVOLT TYCOON</span>
+  </div>
+  <div class="res-group">
+    <div class="res-pill" title="Denaro">
+      <span>💰</span>
+      <div><div class="res-val" id="res-money" style="color:var(--money)">0</div><div class="res-rate" id="rate-money">+0/s</div></div>
+    </div>
+    <div class="res-pill" title="Calore Prodotto / Capacità">
+      <span>🔥</span>
+      <div><div class="res-val" id="res-heat" style="color:var(--heat)">0/0</div><div class="res-rate" id="rate-heat">0% carico</div></div>
+    </div>
+    <div class="res-pill" title="Elettricità Prodotta / Venduta">
+      <span>⚡</span>
+      <div><div class="res-val" id="res-elec" style="color:var(--elec)">0/s</div><div class="res-rate" id="rate-elec">Vend: 0/s</div></div>
+    </div>
+    <div class="res-pill" title="Accumulo Batterie">
+      <span>🔋</span>
+      <div><div class="res-val" id="res-batt">0/0</div><div class="res-rate" id="rate-batt">0%</div></div>
+    </div>
+    <div class="res-pill" title="Punti Ricerca">
+      <span>🔬</span>
+      <div><div class="res-val" id="res-rp" style="color:var(--rp)">0</div><div class="res-rate" id="rate-rp">+0/s</div></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button onclick="openModal('research')">🔬 Ricerca</button>
+    <button onclick="openModal('upgrades')">⬆️ Upgrade</button>
+    <button onclick="openModal('land')">🏝️ Terreni</button>
+    <button onclick="openModal('ach')">🏆 Obiettivi</button>
+    <button onclick="openModal('stats')">📊 Stats</button>
+    <button onclick="openModal('prestige')" class="gold" id="btn-prestige-top">✨ Prestigio</button>
+    <button onclick="openModal('settings')">⚙️</button>
+    <button class="mobile-toggle" onclick="toggleDrawer('right')">ℹ️</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- LEFT BUILD SIDEBAR -->
+  <div id="sidebar-left">
+    <div class="tabs" id="cat-tabs">
+      <div class="tab active" data-cat="prod" onclick="setCat('prod')">Prod</div>
+      <div class="tab" data-cat="conv" onclick="setCat('conv')">Gen</div>
+      <div class="tab" data-cat="sell" onclick="setCat('sell')">Uff</div>
+      <div class="tab" data-cat="res" onclick="setCat('res')">Ric</div>
+      <div class="tab" data-cat="other" onclick="setCat('other')">Altro</div>
+    </div>
+    <div style="padding:6px 8px; border-bottom:1px solid var(--border); display:flex; gap:4px; flex-wrap:wrap;">
+      <button id="tool-select" class="active" onclick="setTool('select')" style="flex:1">👆 Sel</button>
+      <button id="tool-move" onclick="setTool('move')" style="flex:1">✋ Sposta</button>
+      <button id="tool-clear" onclick="setTool('clear')" style="flex:1">🪓 Ostac.</button>
+      <button id="tool-del" onclick="setTool('del')" style="flex:1">🗑️ Elim.</button>
+    </div>
+    <div class="build-list" id="build-list"></div>
+  </div>
+
+  <!-- MAP VIEWPORT -->
+  <div id="map-viewport">
+    <div id="event-banner"></div>
+    <div id="map-world">
+      <div id="grid-container"></div>
+      <svg id="conn-svg"></svg>
+    </div>
+    <div id="map-controls">
+      <button onclick="zoomMap(0.15)">➕</button>
+      <button onclick="zoomMap(-0.15)">➖</button>
+      <button onclick="resetView()">🎯</button>
+      <button id="btn-toggle-conn" class="active" onclick="toggleConnections()">🔗 Linee</button>
+      <button onclick="claimDailyGift()" id="btn-gift" class="gold">🎁 Regalo</button>
+    </div>
+  </div>
+
+  <!-- RIGHT INSPECTOR -->
+  <div id="sidebar-right">
+    <div class="card" id="inspector-card">
+      <h3><span>📋 Ispettore</span></h3>
+      <div style="color:var(--muted); font-size:11px;">Seleziona una cella o un edificio sulla mappa per vedere statistiche, collegamenti e azioni.</div>
+    </div>
+    <div class="card">
+      <h3><span>🌐 Stato Rete</span> <span id="net-status" class="badge">OK</span></h3>
+      <div class="stat-row"><span>Prezzo Energia</span><span id="st-price">$1.00/E</span></div>
+      <div class="stat-row"><span>Calore Rete</span><span id="st-heat">0/s</span></div>
+      <div class="stat-row"><span>Capacità Gen.</span><span id="st-cap">0/s</span></div>
+      <div class="stat-row"><span>Efficienza</span><span id="st-eff">100%</span></div>
+      <div class="stat-row"><span>Rischio Sovraccarico</span><span id="st-risk">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="risk-bar" style="width:0%; background:var(--elec)"></div></div>
+    </div>
+    <div class="card">
+      <h3><span>🎯 Missioni Attive</span></h3>
+      <div id="quests-list" style="display:flex; flex-direction:column; gap:6px; font-size:11px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div id="bottombar">
+  <div id="toast-area"><span>Pronto. Costruisci una Turbina Eolica o un Pannello Solare + Generatore + Ufficio.</span></div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span>Isole: <b id="bb-island">1</b></span>
+    <span>Energia Tot: <b id="bb-sold">0</b></span>
+    <span>💾 <span id="bb-save">Auto</span></span>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip"></div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title" style="font-size:16px;">Finestra</h2>
+      <button onclick="closeModal()">✖ Chiudi</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
 <script>
-'use strict';
-(function(){
-const clamp=(v,a,b)=>v<a?a:(v>b?b:v),DPR=Math.min(2,devicePixelRatio||1),SAVE_KEY='gridsignal_v1';
-function fmt(n){if(!isFinite(n)||isNaN(n))n=0;const neg=n<0;n=Math.abs(n);if(n<1000)return(neg?'-':'')+(n<10?n.toFixed(1):n.toFixed(0));const u=['K','M','B','T'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++;}return(neg?'-':'')+(n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0))+u[i];}
-const TYPES={empty:{name:'Vuoto',sym:'',cost:0,col:'#1a2430'},gen:{name:'Turbina',sym:'⚡',cost:60,mw:10,heat:5,col:'#f5b942'},fusion:{name:'Fusione',sym:'☢',cost:420,mw:46,heat:16,col:'#ff7a45'},cool:{name:'Dissipatore',sym:'❄',cost:45,cool:14,heat:0,col:'#4fc3f7'},bus:{name:'Condotto',sym:'▦',cost:12,heat:0,col:'#7b8794'},telco:{name:'Torre Telco',sym:'≋',cost:90,mw:8,gbps:16,heat:6,col:'#a78bfa'},ai:{name:'Cluster IA',sym:'◉',cost:130,mw:10,gbps:12,cr:3.2,fl:2.6,heat:9,col:'#35e08a'},batt:{name:'Batteria',sym:'▮',cost:70,cap:220,heat:1,col:'#9ccc65'},relay:{name:'Relay',sym:'✳',cost:85,boost:.3,heat:4,col:'#ff4d9d'}};
-const PAL=['gen','cool','bus','telco','ai','batt','relay','fusion'];
-const UPGRADES=[{id:'cool',name:'Raffreddamento +25%',max:5,cost:l=>({fl:40*Math.pow(2.2,l)})},{id:'thresh',name:'Soglia termica +20',max:4,cost:l=>({fl:70*Math.pow(2.3,l)})},{id:'gen',name:'Turbine +20%',max:5,cost:l=>({cr:220*Math.pow(2.1,l)})},{id:'telco',name:'Banda +20%',max:5,cost:l=>({fl:60*Math.pow(2.2,l)})},{id:'ai',name:'Cluster IA +25%',max:5,cost:l=>({fl:90*Math.pow(2.3,l)})},{id:'batt',name:'Batteria +50%',max:4,cost:l=>({cr:260*Math.pow(2,l)})},{id:'grid',name:'Espandi griglia',max:2,cost:l=>({cr:900*Math.pow(2.6,l),fl:250*Math.pow(2.2,l)})},{id:'fusion',name:'Blueprint Fusione',max:1,cost:()=>({cr:700,fl:260})}];
-const PRESETS={starter:{cols:7,cells:[['gen',2,1],['bus',3,1],['telco',4,1],['bus',2,2],['bus',3,2],['ai',4,2],['cool',4,3],['cool',2,3]]},cross:{cols:7,cells:[['gen',1,3],['bus',2,3],['bus',3,3],['bus',4,3],['gen',5,3],['telco',3,2],['ai',3,4],['cool',2,2],['cool',4,2],['cool',2,4],['cool',4,4]]},empty:{cols:7,cells:[]}};
-function mkCell(t){return{type:t||'empty',heat:0,broken:false,hf:1,mwOut:0,mwIn:0,gbpsOut:0,gbpsIn:0,act:0};}
-const S={cols:7,cells:[],credits:300,flops:0,totalFlops:0,battery:0,batteryCap:220,upg:{cool:0,thresh:0,gen:0,telco:0,ai:0,batt:0,grid:0,fusion:0},prestige:1,prestigeCount:0,contract:null,contractsDone:0,paused:false,speed:1,muted:false,selType:'gen',tool:'place',swapFrom:-1,hover:-1,lastPaint:-1,autosaveT:0,uiT:0,alarmT:0};
-let actx=null;function audioInit(){if(actx)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}catch(e){}}
-function tone(f,d,ty,g,sl){if(S.muted||!actx)return;try{const t=actx.currentTime,o=actx.createOscillator(),gn=actx.createGain();o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,sl),t+d);gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(g||.05,t+.008);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(actx.destination);o.start(t);o.stop(t+d+.03);}catch(e){}}
-const sfx={place(){audioInit();tone(520,.07,'square',.045,720)},erase(){audioInit();tone(300,.08,'sine',.05,180)},click(){audioInit();tone(880,.03,'square',.025)},upg(){audioInit();tone(660,.11,'triangle',.06,990);setTimeout(()=>tone(990,.14,'triangle',.05,1320),90)},ok(){audioInit();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.06),i*85))},alarm(){audioInit();tone(180,.28,'sawtooth',.055,120)},burn(){audioInit();tone(90,.45,'sawtooth',.09,45)}};
-function nbrs(i){const c=S.cols,x=i%c,y=(i/c)|0,o=[];if(x>0)o.push(i-1);if(x<c-1)o.push(i+1);if(y>0)o.push(i-c);if(y<c-1)o.push(i+c);return o}
-function flood(starts){const N=S.cells.length,vis=new Uint8Array(N),q=[];for(const s of starts){if(S.cells[s].type==='empty'||S.cells[s].broken)continue;vis[s]=1;q.push(s)}while(q.length){const cur=q.pop();for(const n of nbrs(cur)){if(vis[n])continue;const c=S.cells[n];if(c.type==='empty'||c.broken)continue;vis[n]=1;if(c.type==='bus'||c.type==='relay')q.push(n)}}return vis}
-function hf(h,soft,hard){if(h<=soft)return 1;if(h>=hard)return .15;return 1-.85*(h-soft)/(hard-soft)}
-const sim={mwProd:0,mwDem:0,mwSat:1,bwProd:0,bwDem:0,bwSat:1,flRate:0,crRate:0,heatAvg:0,stab:1,eNet:null,sNet:null};
-function simulate(dt){const N=S.cells.length,cells=S.cells,soft=45+20*S.upg.thresh,hard=100+20*S.upg.thresh;for(let i=0;i<N;i++){const c=cells[i];c.act=0;c.mwOut=0;c.mwIn=0;c.gbpsOut=0;c.gbpsIn=0;c.hf=c.broken?0:hf(c.heat,soft,hard)}const eS=[],sS=[];for(let i=0;i<N;i++){const t=cells[i].type;if(t==='gen'||t==='fusion')eS.push(i);else if(t==='telco')sS.push(i)}const eNet=flood(eS),sNet=flood(sS);sim.eNet=eNet;sim.sNet=sNet;const rB=new Float32Array(N);for(let i=0;i<N;i++){const c=cells[i];if(c.type!=='relay'||c.broken)continue;for(const n of nbrs(i))if(cells[n].type!=='empty'&&!cells[n].broken)rB[n]+=TYPES.relay.boost}
-let mwP=0,mwD=0;for(let i=0;i<N;i++){const c=cells[i],T=TYPES[c.type];if(c.broken||c.type==='empty')continue;if(c.type==='gen'||c.type==='fusion'){c.mwOut=T.mw*(1+.2*S.upg.gen)*(1+rB[i])*c.hf;mwP+=c.mwOut;c.act=1}else if(c.type==='telco'&&eNet[i]){c.mwIn=T.mw;mwD+=T.mw}else if(c.type==='ai'&&eNet[i]&&sNet[i]){c.mwIn=T.mw;mwD+=T.mw}}const gap=mwD-mwP;if(gap>0&&S.battery>0){const use=Math.min(S.battery,gap*dt,(40+12*S.upg.batt)*dt);S.battery-=use;mwP+=use/Math.max(dt,1e-6)}else if(gap<0)S.battery=Math.min(S.batteryCap,S.battery+Math.min(-gap*dt,60*dt));const mwSat=mwD>0?Math.min(1,mwP/mwD):1;
-let bwP=0,bwD=0;for(let i=0;i<N;i++){const c=cells[i],T=TYPES[c.type];if(c.broken||c.type==='empty')continue;if(c.type==='telco'&&eNet[i]){let adj=0;for(const n of nbrs(i))if(cells[n].type==='telco'&&!cells[n].broken)adj++;c.gbpsOut=T.gbps*(1+.2*S.upg.telco)*(1+rB[i])*(1+.25*Math.min(adj,2))*c.hf*mwSat;bwP+=c.gbpsOut;c.act=1}else if(c.type==='ai'&&eNet[i]&&sNet[i]){c.gbpsIn=T.gbps;bwD+=T.gbps}}const bwSat=bwD>0?Math.min(1,bwP/bwD):1,eff=Math.min(mwSat,bwSat);let crR=0,flR=0;for(let i=0;i<N;i++){const c=cells[i],T=TYPES[c.type];if(c.type!=='ai'||c.broken||!eNet[i]||!sNet[i])continue;let coolBonus=1;for(const n of nbrs(i))if(cells[n].type==='cool'&&!cells[n].broken)coolBonus+=.15;const mult=(1+.25*S.upg.ai)*(1+rB[i])*coolBonus*S.prestige;c.act=eff;crR+=T.cr*mult*eff;flR+=T.fl*mult*eff}sim.flRate=flR;sim.crRate=crR;S.credits+=crR*dt;S.flops+=flR*dt;S.totalFlops+=flR*dt;
-let totHeat=0;for(let i=0;i<N;i++){const c=cells[i],T=TYPES[c.type];if(c.type==='empty'||c.broken)continue;const add=(T.heat||0)*(c.type==='gen'||c.type==='fusion'?1:c.act);if(c.type==='cool'){c.heat=Math.max(0,c.heat-(T.cool*(1+.25*S.upg.cool))*dt);continue}c.heat+=add*dt;for(const n of nbrs(i)){const nc=cells[n];if(nc.type==='cool'&&!nc.broken){const cap=TYPES.cool.cool*(1+.25*S.upg.cool),pull=Math.min(c.heat,cap*dt);c.heat-=pull;nc.heat=Math.min(200,nc.heat+pull*.25)}}c.heat=Math.max(0,c.heat);if(c.heat>soft&&c.heat<hard)c.act*=.6;if(c.heat>=hard){c.heat=hard;c.hf=.15}totHeat+=c.heat;if(c.heat>=hard*1.4&&!c.broken){c.broken=true;c.heat=hard;sfx.burn()}}sim.heatAvg=totHeat/Math.max(1,N);sim.mwProd=mwP;sim.mwDem=mwD;sim.mwSat=mwSat;sim.bwProd=bwP;sim.bwDem=bwD;sim.bwSat=bwSat;sim.stab=clamp(1-(sim.heatAvg/(soft*2))*.6-(1-eff)*.3,0,1);
-if(S.contract){const c=S.contract;c.t+=dt;const ok=sim.flRate>=c.flNeed&&sim.bwProd>=c.bwNeed&&sim.mwSat>.6;if(ok)c.hold+=dt;else c.hold=Math.max(0,c.hold-dt*1.5);if(c.hold>=c.holdNeed){S.credits+=c.reward;S.flops+=c.reward*.3;S.contractsDone++;S.contract=null;sfx.ok();genContract()}else if(c.t>c.time){S.contract=null;genContract()}}else genContract()}
-function genContract(){const base=Math.max(20,sim.flRate*1.2),bw=Math.max(15,sim.bwProd*.8);S.contract={flNeed:Math.round(base*(1+Math.random()*.5)),bwNeed:Math.round(bw*(1+Math.random()*.4)),holdNeed:15+Math.random()*10,time:60+Math.random()*30,t:0,hold:0,reward:Math.round(200+sim.flRate*40+sim.bwProd*8)}}
-const cv=document.getElementById('grid'),ctx=cv.getContext('2d'),tip=document.getElementById('tip'),canvasWrap=document.querySelector('.canvasWrap');let cellSize=40,pad=6;
-function resize(){const r=canvasWrap.getBoundingClientRect(),w=Math.max(200,r.width),h=Math.max(200,r.height);cv.width=w*DPR;cv.height=h*DPR;cv.style.width=w+'px';cv.style.height=h+'px';ctx.setTransform(DPR,0,0,DPR,0,0);cellSize=(w-pad*2)/S.cols}window.addEventListener('resize',resize);
-function draw(){const w=cv.width/DPR,h=cv.height/DPR;ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d13';ctx.fillRect(0,0,w,h);for(let i=0;i<S.cells.length;i++){const x=i%S.cols,y=(i/S.cols)|0,px=pad+x*cellSize,py=pad+y*cellSize,c=S.cells[i],T=TYPES[c.type],s=cellSize-2;ctx.fillStyle=c.type==='empty'?'#0c141c':'#111c26';roundRect(ctx,px+1,py+1,s,s,5);ctx.fill();ctx.strokeStyle=S.hover===i?'#35d0ff':'#1c2a37';ctx.lineWidth=S.hover===i?1.8:1;roundRect(ctx,px+1,py+1,s,s,5);ctx.stroke();if(c.type==='empty')continue;ctx.fillStyle=T.col;ctx.globalAlpha=c.broken?.25:.85;ctx.font=`bold ${Math.floor(cellSize*.46)}px ui-monospace,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(T.sym,px+s/2,py+s/2-2);ctx.globalAlpha=1;const hard=100+20*S.upg.thresh,hr=clamp(c.heat/hard,0,1);ctx.fillStyle='#0a1119';ctx.fillRect(px+4,py+s-8,s-8,4);ctx.fillStyle=hr>.8?'#ff4d4d':hr>.5?'#ffb020':'#35e08a';ctx.fillRect(px+4,py+s-8,(s-8)*hr,4);if(c.act>.05&&!c.broken){ctx.fillStyle=`rgba(53,208,255,${.35+c.act*.4})`;ctx.beginPath();ctx.arc(px+s-8,py+8,2.5,0,6.28);ctx.fill()}if(c.broken){ctx.fillStyle='#ff4d4d';ctx.font='bold 11px monospace';ctx.fillText('✖',px+s/2,py+s/2)}}const t=performance.now()/500;for(let i=0;i<S.cells.length;i++){const c=S.cells[i];if((c.type!=='bus'&&c.type!=='relay')||!sim.eNet?.[i])continue;const x=i%S.cols,y=(i/S.cols)|0,px=pad+x*cellSize+cellSize/2,py=pad+y*cellSize+cellSize/2;ctx.fillStyle='rgba(255,176,32,.85)';ctx.beginPath();ctx.arc(px+Math.sin(t+i)*4,py+Math.cos(t+i*1.3)*4,2,0,6.28);ctx.fill()}}
-function roundRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function updateHUD(){document.getElementById('mwTxt').textContent=`${fmt(sim.mwProd)} / ${fmt(sim.mwDem)} MW`;const mb=document.getElementById('mwBar');mb.style.width=clamp(sim.mwSat*100,0,100)+'%';mb.style.background=sim.mwSat<.5?'#ff4d4d':sim.mwSat<.9?'#ffb020':'#35e08a';document.getElementById('bwTxt').textContent=`${fmt(sim.bwProd)} / ${fmt(sim.bwDem)} Gbps`;document.getElementById('bwBar').style.width=clamp(sim.bwSat*100,0,100)+'%';const hard=100+20*S.upg.thresh;document.getElementById('htTxt').textContent=`${fmt(sim.heatAvg)} °C`;const hb=document.getElementById('htBar');hb.style.width=clamp(sim.heatAvg/hard*100,0,100)+'%';hb.style.background=sim.heatAvg>hard*.8?'#ff4d4d':sim.heatAvg>hard*.5?'#ffb020':'#35e08a';document.getElementById('crTxt').textContent=fmt(S.credits);document.getElementById('flTxt').textContent=fmt(S.flops);document.getElementById('flRate').textContent='+'+fmt(sim.flRate)+'/s';document.getElementById('stTxt').textContent=Math.round(sim.stab*100)+'%';const sb=document.getElementById('stBar');sb.style.width=sim.stab*100+'%';sb.style.background=sim.stab<.4?'#ff4d4d':sim.stab<.7?'#ffb020':'#35e08a'}
-function buildPalette(){const p=document.getElementById('palette');p.innerHTML='';for(const k of PAL){const T=TYPES[k];if(k==='fusion'&&!S.upg.fusion)continue;const b=document.createElement('button');b.className='pcell'+(S.selType===k?' sel':'');b.innerHTML=`<div class="psym" style="color:${T.col}">${T.sym}</div><div class="pname">${T.name}</div><div class="pcost">€${T.cost}</div>`;b.onclick=()=>{S.selType=k;S.tool='place';setTool('place');buildPalette();sfx.click()};p.appendChild(b)}}
-function cellAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cv.width/DPR,y=(e.clientY-r.top)/r.height*cv.height/DPR,gx=Math.floor((x-pad)/cellSize),gy=Math.floor((y-pad)/cellSize);if(gx<0||gy<0||gx>=S.cols||gy>=S.cols)return-1;return gy*S.cols+gx}
-function place(i){if(i<0)return;const c=S.cells[i];if(S.tool==='place'){const T=TYPES[S.selType];if(!T||c.type===S.selType||S.credits<T.cost){sfx.click();return}S.credits-=T.cost;const keepHeat=c.heat;S.cells[i]=mkCell(S.selType);S.cells[i].heat=Math.min(keepHeat,20);sfx.place()}else if(S.tool==='erase'){if(c.type==='empty')return;S.credits+=Math.round(TYPES[c.type].cost*.4);S.cells[i]=mkCell('empty');sfx.erase()}else if(S.tool==='swap'){if(S.swapFrom<0){S.swapFrom=i;sfx.click()}else if(S.swapFrom===i){S.swapFrom=-1;sfx.click()}else{const t=S.cells[S.swapFrom];S.cells[S.swapFrom]=S.cells[i];S.cells[i]=t;S.swapFrom=-1;sfx.place()}}buildPalette();updateHUD()}
-cv.addEventListener('mousedown',e=>{const i=cellAt(e);if(i<0)return;S.dragging=true;S.lastPaint=i;place(i);e.preventDefault()});cv.addEventListener('mousemove',e=>{const i=cellAt(e);S.hover=i;if(S.dragging&&i>=0&&i!==S.lastPaint){S.lastPaint=i;place(i)}if(i>=0){const c=S.cells[i],T=TYPES[c.type];tip.style.display='block';tip.style.left=(e.clientX-canvasWrap.getBoundingClientRect().left+12)+'px';tip.style.top=(e.clientY-canvasWrap.getBoundingClientRect().top+12)+'px';tip.innerHTML=c.type==='empty'?'<b>Vuoto</b><br><span style="color:#69809a">Cella libera</span>':`<b style="color:${T.col}">${T.name}</b><br>MW out ${fmt(c.mwOut)} · in ${fmt(c.mwIn)}<br>Gbps out ${fmt(c.gbpsOut)} · in ${fmt(c.gbpsIn)}<br>Calore ${fmt(c.heat)} / ${100+20*S.upg.thresh} °C${c.broken?'<br><span style="color:#ff4d4d">GUASTO — clicca per riparare</span>':''}`}else tip.style.display='none'});cv.addEventListener('mouseleave',()=>{S.hover=-1;S.dragging=false;tip.style.display='none'});window.addEventListener('mouseup',()=>{S.dragging=false;S.lastPaint=-1});
-function setTool(t){S.tool=t;S.swapFrom=-1;for(const [id,on] of [['toolPlace',t==='place'],['toolErase',t==='erase'],['toolSwap',t==='swap']])document.getElementById(id).classList.toggle('on',on)}document.getElementById('toolPlace').onclick=()=>{setTool('place');sfx.click()};document.getElementById('toolErase').onclick=()=>{setTool('erase');sfx.click()};document.getElementById('toolSwap').onclick=()=>{setTool('swap');sfx.click()};document.getElementById('btnRotate').onclick=()=>sfx.click();document.getElementById('btnFill').onclick=()=>{for(let i=0;i<S.cells.length;i++)if(S.cells[i].type==='empty'&&S.credits>=12){S.credits-=12;S.cells[i]=mkCell('bus')}sfx.place()};
-function buildUpgrades(){const el=document.getElementById('upgList');el.innerHTML='';for(const u of UPGRADES){const lvl=S.upg[u.id]||0,maxed=lvl>=u.max,cost=maxed?null:u.cost(lvl),can=cost&&S.credits>=(cost.cr||0)&&S.flops>=(cost.fl||0),d=document.createElement('div');d.className='upg'+(maxed?' maxed':'');d.innerHTML=`<div class="upgTop"><span class="uname">${u.name}</span><span class="ulvl">${lvl}/${u.max}</span></div><button class="ubtn" ${maxed||!can?'disabled':''}>${maxed?'MAX':`${cost.cr?'€'+fmt(cost.cr):''} ${cost.fl?'◈'+fmt(cost.fl):''}`}</button>`;const b=d.querySelector('button');if(b&&!maxed)b.onclick=()=>{S.credits-=(cost.cr||0);S.flops-=(cost.fl||0);S.upg[u.id]++;if(u.id==='grid')expandGrid();if(u.id==='batt')S.batteryCap=220*(1+.5*S.upg.batt);sfx.upg();buildUpgrades();buildPalette();updateHUD()};el.appendChild(d)}}
-function expandGrid(){const old=S.cols,newC=old+2,oldCells=S.cells;S.cols=newC;const cells=[];for(let y=0;y<newC;y++)for(let x=0;x<newC;x++)cells.push(x>=1&&y>=1&&x<=old&&y<=old?oldCells[(y-1)*old+x-1]||mkCell('empty'):mkCell('empty'));S.cells=cells;resize()}
-function buildContract(){const el=document.getElementById('contractBox');if(!S.contract){el.innerHTML='<span class="small">Nessun contratto</span>';return}const c=S.contract,ok=sim.flRate>=c.flNeed&&sim.bwProd>=c.bwNeed;el.innerHTML=`<div><div>FLOPS ≥ <b>${fmt(c.flNeed)}</b> · Banda ≥ <b>${fmt(c.bwNeed)}</b> Gbps</div><div class="small">Mantieni per ${c.holdNeed.toFixed(0)}s (${c.hold.toFixed(1)}s)</div><div class="cbar"><i style="width:${clamp(c.hold/c.holdNeed*100,0,100)}%"></i></div><div class="small">Tempo ${Math.max(0,c.time-c.t).toFixed(0)}s · ${ok?'ATTIVO':'IN ATTESA'}</div><div>Ricompensa: €${fmt(c.reward)} + ◈${fmt(c.reward*.3)}</div></div>`}
-function buildSystem(){document.getElementById('prestigeInfo').innerHTML=`Moltiplicatore permanente: <b style="color:#35e08a">×${S.prestige.toFixed(2)}</b><br>Reboot eseguiti: ${S.prestigeCount}`;document.getElementById('btnPrestige').disabled=S.totalFlops<1500}
-document.getElementById('btnPrestige').onclick=()=>{if(S.totalFlops<1500)return;S.prestigeCount++;S.prestige=1+S.prestigeCount*.35;S.flops=0;S.totalFlops=0;S.credits=300;S.battery=0;loadPreset('starter');sfx.ok();buildSystem();buildUpgrades()};document.getElementById('btnPause').onclick=()=>{S.paused=!S.paused;document.getElementById('btnPause').textContent=S.paused?'▶':'⏸'};document.getElementById('btnSpeed').onclick=()=>{S.speed=S.speed===1?2:1;document.getElementById('btnSpeed').textContent='×'+S.speed};document.getElementById('btnMute').onclick=()=>{S.muted=!S.muted;document.getElementById('btnMute').textContent=S.muted?'🔇':'🔊'};
-function setTab(t){for(const k of ['Upg','Con','Sys']){document.getElementById('tab'+k).classList.toggle('on',k===t);document.getElementById('panel'+k).style.display=k===t?'block':'none'}}document.getElementById('tabUpg').onclick=()=>{setTab('Upg');buildUpgrades()};document.getElementById('tabCon').onclick=()=>{setTab('Con');buildContract()};document.getElementById('tabSys').onclick=()=>{setTab('Sys');buildSystem()};
-function loadPreset(name){const p=PRESETS[name]||PRESETS.empty;S.cols=p.cols;S.cells=Array.from({length:p.cols*p.cols},()=>mkCell('empty'));for(const [t,x,y]of p.cells){const i=y*p.cols+x;if(i>=0&&i<S.cells.length)S.cells[i]=mkCell(t)}resize();buildPalette();updateHUD()}document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{loadPreset(b.dataset.preset);sfx.place()});
-function save(){const d={cols:S.cols,cells:S.cells.map(c=>({type:c.type,heat:c.heat,broken:c.broken})),credits:S.credits,flops:S.flops,totalFlops:S.totalFlops,battery:S.battery,upg:{...S.upg},prestige:S.prestige,prestigeCount:S.prestigeCount,contractsDone:S.contractsDone};try{localStorage.setItem(SAVE_KEY,JSON.stringify(d))}catch(e){}}
-function load(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||!d.cells)return false;S.cols=d.cols||7;S.cells=d.cells.map(c=>{const k=mkCell(c.type);k.heat=c.heat||0;k.broken=!!c.broken;return k});S.credits=d.credits||0;S.flops=d.flops||0;S.totalFlops=d.totalFlops||0;S.battery=d.battery||0;S.upg=Object.assign(S.upg,d.upg||{});S.prestige=d.prestige||1;S.prestigeCount=d.prestigeCount||0;S.contractsDone=d.contractsDone||0;S.batteryCap=220*(1+.5*S.upg.batt);return true}catch(e){return false}}
-document.getElementById('btnSave').onclick=()=>{save();sfx.click()};document.getElementById('btnExport').onclick=()=>{save();document.getElementById('saveBox').value=localStorage.getItem(SAVE_KEY)||'';sfx.click()};document.getElementById('btnImport').onclick=()=>{try{const d=JSON.parse(document.getElementById('saveBox').value);localStorage.setItem(SAVE_KEY,JSON.stringify(d));location.reload()}catch(e){alert('JSON non valido')}};document.getElementById('btnReset').onclick=()=>{if(confirm('Reset completo?')){localStorage.removeItem(SAVE_KEY);location.reload()}};
-function boot(){if(!load())loadPreset('starter');resize();buildPalette();buildUpgrades();buildContract();buildSystem();updateHUD();genContract();requestAnimationFrame(loop)}let last=performance.now();function loop(now){let dt=(now-last)/1000;last=now;if(dt>.25)dt=.25;if(!S.paused&&dt>0){const steps=S.speed===2?2:1;for(let i=0;i<steps;i++)simulate(dt*S.speed/steps)}draw();S.uiT+=dt;if(S.uiT>.12){S.uiT=0;updateHUD()}S.autosaveT+=dt;if(S.autosaveT>5){S.autosaveT=0;save()}S.alarmT+=dt;if(sim.heatAvg>80&&S.alarmT>1.2){S.alarmT=0;sfx.alarm()}requestAnimationFrame(loop)}boot();
-})();
-</script></body></html>
+/* =========================================================
+   CONFIGURAZIONE CENTRALIZZATA (FORMULE & DATI)
+   ========================================================= */
+const SAVE_KEY = 'gridvolt_tycoon_v1';
+const TICK_MS = 250; // 4 tick al secondo per fluidità
+const MAX_OFFLINE_SEC = 8 * 3600; // 8 ore
+
+const BUILDINGS = {
+  // PRODUZIONE
+  wind:       { id:'wind', cat:'prod', name:'Turbina Eolica', icon:'🌬️', color:'#0ea5e9', cost:25, elec:3, heat:0, hp:120, reqTech:null, desc:'Produce elettricità direttamente senza generatore.', spin:true },
+  solar:      { id:'solar', cat:'prod', name:'Pannello Solare', icon:'☀️', color:'#f59e0b', cost:40, elec:0, heat:5, hp:100, reqTech:null, desc:'Produce calore da convertire tramite generatori adiacenti.' },
+  coal:       { id:'coal', cat:'prod', name:'Centrale a Carbone', icon:'🏭', color:'#64748b', cost:180, elec:0, heat:18, hp:150, reqTech:'coal_1', desc:'Potente fonte termica. Richiede generatori robusti.' },
+  geo:        { id:'geo', cat:'prod', name:'Centrale Geotermica', icon:'🌋', color:'#ea580c', cost:850, elec:0, heat:55, hp:200, reqTech:'geo_1', desc:'Sfrutta il calore sotterraneo con grande stabilità.' },
+  arc:        { id:'arc', cat:'prod', name:'Reattore ad Arco', icon:'💠', color:'#06b6d4', cost:4500, elec:0, heat:180, hp:280, reqTech:'arc_1', desc:'Tecnologia avanzata ad altissima densità energetica.' },
+  tesla:      { id:'tesla', cat:'prod', name:'Reattore Tesla', icon:'⚡', color:'#6366f1', cost:18000, elec:0, heat:520, hp:350, reqTech:'tesla_1', desc:'Bobine risonanti sperimentali ad alta resa.' },
+  nuclear:    { id:'nuclear', cat:'prod', name:'Reattore Nucleare', icon:'☢️', color:'#84cc16', cost:75000, elec:0, heat:1800, hp:450, reqTech:'nuc_1', desc:'Fissione controllata per imperi energetici.' },
+  fusion:     { id:'fusion', cat:'prod', name:'Reattore a Fusione', icon:'🌟', color:'#d946ef', cost:350000, elec:0, heat:7500, hp:650, reqTech:'fus_1', desc:'L’apice dell’energia pulita di fine gioco.' },
+
+  // CONVERSIONE
+  gen1:       { id:'gen1', cat:'conv', name:'Generatore Piccolo', icon:'⚙️', color:'#10b981', cost:35, heatCap:8, eff:0.85, hp:110, reqTech:null, desc:'Converte calore adiacente in elettricità.', spin:true },
+  gen2:       { id:'gen2', cat:'conv', name:'Generatore Medio', icon:'🔧', color:'#059669', cost:220, heatCap:28, eff:0.95, hp:160, reqTech:'gen_1', desc:'Migliore capacità termica e rendimento.' },
+  gen3:       { id:'gen3', cat:'conv', name:'Generatore Grande', icon:'🛠️', color:'#047857', cost:1200, heatCap:95, eff:1.05, hp:220, reqTech:'gen_2', desc:'Per centrali geotermiche e grandi parchi termici.' },
+  gen4:       { id:'gen4', cat:'conv', name:'Generatore Industriale', icon:'🔩', color:'#065f46', cost:8500, heatCap:360, eff:1.2, hp:320, reqTech:'gen_3', desc:'Alta conversione industriale con raffreddamento attivo.' },
+  gen5:       { id:'gen5', cat:'conv', name:'Generatore Ultra', icon:'🌀', color:'#14b8a6', cost:65000, heatCap:2200, eff:1.4, hp:500, reqTech:'gen_4', desc:'Progettato per reattori nucleari e a fusione.' },
+
+  // VENDITA
+  off1:       { id:'off1', cat:'sell', name:'Piccolo Ufficio', icon:'🏢', color:'#eab308', cost:30, sellCap:5, hp:100, reqTech:null, desc:'Vende elettricità alla rete cittadina.' },
+  off2:       { id:'off2', cat:'sell', name:'Ufficio Medio', icon:'🏬', color:'#ca8a04', cost:200, sellCap:22, hp:140, reqTech:'sell_1', desc:'Contratti commerciali con aziende locali.' },
+  off3:       { id:'off3', cat:'sell', name:'Grande Ufficio', icon:'🏛️', color:'#a16207', cost:1100, sellCap:85, hp:190, reqTech:'sell_2', desc:'Hub energetico regionale.' },
+  off4:       { id:'off4', cat:'sell', name:'Ufficio Industriale', icon:'🏦', color:'#d97706', cost:7500, sellCap:340, hp:260, reqTech:'sell_3', desc:'Borsa elettrica internazionale.' },
+  off5:       { id:'off5', cat:'sell', name:'Ufficio Ultra', icon:'🌆', color:'#f59e0b', cost:55000, sellCap:2000, hp:400, reqTech:'sell_4', desc:'Monopolio energetico continentale.' },
+
+  // RICERCA
+  res1:       { id:'res1', cat:'res', name:'Piccolo Centro Ricerca', icon:'🔬', color:'#8b5cf6', cost:70, rp:1, hp:100, reqTech:null, desc:'Genera punti ricerca (RP) automaticamente.' },
+  res2:       { id:'res2', cat:'res', name:'Centro Ricerca Medio', icon:'🧪', color:'#7c3aed', cost:450, rp:4.5, hp:140, reqTech:'res_1', desc:'Accelera le scoperte tecnologiche.' },
+  res3:       { id:'res3', cat:'res', name:'Grande Centro Ricerca', icon:'🔭', color:'#6d28d9', cost:2600, rp:18, hp:190, reqTech:'res_2', desc:'Team multidisciplinari di fisica applicata.' },
+  res4:       { id:'res4', cat:'res', name:'Laboratorio Avanzato', icon:'🧬', color:'#5b21b6', cost:16000, rp:75, hp:260, reqTech:'res_3', desc:'Simulazioni quantistiche e nuovi materiali.' },
+  res5:       { id:'res5', cat:'res', name:'Centro Ricerca Industriale', icon:'🛰️', color:'#9333ea', cost:95000, rp:320, hp:360, reqTech:'res_4', desc:'Ricerca su scala planetaria.' },
+
+  // ALTRI
+  batt1:      { id:'batt1', cat:'other', name:'Batteria', icon:'🔋', color:'#22c55e', cost:90, cap:60, charge:8, discharge:8, hp:120, reqTech:null, desc:'Accumula elettricità non venduta.' },
+  batt2:      { id:'batt2', cat:'other', name:'Accumulatore Avanzato', icon:'🪫', color:'#16a34a', cost:1500, cap:600, charge:60, discharge:60, hp:200, reqTech:'batt_1', desc:'Grande capacità di accumulo e scarica rapida.' },
+  ctrl:       { id:'ctrl', cat:'other', name:'Centro di Controllo', icon:'🎛️', color:'#3b82f6', cost:600, bonusAura:0.12, hp:180, reqTech:'ctrl_1', desc:'Aumenta del +12% efficienza degli edifici adiacenti.' },
+  support:    { id:'support', cat:'other', name:'Struttura Supporto', icon:'🏗️', color:'#64748b', cost:350, hpAura:0.25, hp:200, reqTech:'auto_1', desc:'Riduce usura e rischio sovraccarico adiacente.' },
+};
+
+// 36 TECNOLOGIE
+const TECHS = [
+  // Eolica (3)
+  { id:'wind_1', cat:'Eolica', name:'Pale Aerodinamiche', cost:12, req:null, desc:'+35% produzione Turbine Eoliche.', bonus:{windMult:0.35} },
+  { id:'wind_2', cat:'Eolica', name:'Rotori in Carbonio', cost:60, req:'wind_1', desc:'+50% produzione Turbine Eoliche.', bonus:{windMult:0.5} },
+  { id:'wind_3', cat:'Eolica', name:'Offshore Virtuale', cost:250, req:'wind_2', desc:'+80% produzione Turbine Eoliche.', bonus:{windMult:0.8} },
+  // Solare (3)
+  { id:'sol_1', cat:'Solare', name:'Silicio Monocristallino', cost:15, req:null, desc:'+35% calore Pannelli Solari.', bonus:{solarMult:0.35} },
+  { id:'sol_2', cat:'Solare', name:'Inseguimento Solare', cost:75, req:'sol_1', desc:'+55% calore Pannelli Solari.', bonus:{solarMult:0.55} },
+  { id:'sol_3', cat:'Solare', name:'Specchi Concentratori', cost:320, req:'sol_2', desc:'+90% calore Pannelli Solari.', bonus:{solarMult:0.9} },
+  // Combustibili (3)
+  { id:'coal_1', cat:'Combustibili', name:'Carbone Purificato', cost:20, req:null, desc:'Sblocca la Centrale a Carbone.', unlock:'coal' },
+  { id:'coal_2', cat:'Combustibili', name:'Combustione Pulita', cost:110, req:'coal_1', desc:'+45% calore Centrale a Carbone.', bonus:{coalMult:0.45} },
+  { id:'coal_3', cat:'Combustibili', name:'Gassificazione', cost:480, req:'coal_2', desc:'+75% calore Centrale a Carbone.', bonus:{coalMult:0.75} },
+  // Geotermia (3)
+  { id:'geo_1', cat:'Geotermia', name:'Perforazione Profonda', cost:120, req:'coal_1', desc:'Sblocca la Centrale Geotermica.', unlock:'geo' },
+  { id:'geo_2', cat:'Geotermia', name:'Scambiatori Magmatici', cost:500, req:'geo_1', desc:'+50% calore Geotermia.', bonus:{geoMult:0.5} },
+  { id:'geo_3', cat:'Geotermia', name:'Rete Termica Globale', cost:1800, req:'geo_2', desc:'+80% calore Geotermia.', bonus:{geoMult:0.8} },
+  // Generatori (4)
+  { id:'gen_1', cat:'Generatori', name:'Turbine a Vapore II', cost:30, req:null, desc:'Sblocca Generatore Medio.', unlock:'gen2' },
+  { id:'gen_2', cat:'Generatori', name:'Cuscinetti Magnetici', cost:180, req:'gen_1', desc:'Sblocca Generatore Grande.', unlock:'gen3' },
+  { id:'gen_3', cat:'Generatori', name:'Raffreddamento Criogenico', cost:950, req:'gen_2', desc:'Sblocca Generatore Industriale.', unlock:'gen4' },
+  { id:'gen_4', cat:'Generatori', name:'Conversione Quantica', cost:4500, req:'gen_3', desc:'Sblocca Generatore Ultra.', unlock:'gen5' },
+  // Efficienza (3)
+  { id:'eff_1', cat:'Efficienza', name:'Cavi Superconduttori', cost:40, req:null, desc:'+15% efficienza di conversione globale.', bonus:{effMult:0.15} },
+  { id:'eff_2', cat:'Efficienza', name:'Bilanciamento Dinamico', cost:240, req:'eff_1', desc:'+25% efficienza di conversione globale.', bonus:{effMult:0.25} },
+  { id:'eff_3', cat:'Efficienza', name:'Perdita Zero', cost:1400, req:'eff_2', desc:'+40% efficienza di conversione globale.', bonus:{effMult:0.4} },
+  // Vendita (4)
+  { id:'sell_1', cat:'Vendita', name:'Contratti Aziendali', cost:28, req:null, desc:'Sblocca Ufficio Medio.', unlock:'off2' },
+  { id:'sell_2', cat:'Vendita', name:'Rete Regionale', cost:160, req:'sell_1', desc:'Sblocca Ufficio Grande.', unlock:'off3' },
+  { id:'sell_3', cat:'Vendita', name:'Borsa Elettrica', cost:880, req:'sell_2', desc:'Sblocca Ufficio Industriale.', unlock:'off4' },
+  { id:'sell_4', cat:'Vendita', name:'Monopolio Energetico', cost:4200, req:'sell_3', desc:'Sblocca Ufficio Ultra.', unlock:'off5' },
+  // Prezzo Energia (2)
+  { id:'price_1', cat:'Vendita', name:'Marketing Verde', cost:90, req:'sell_1', desc:'+20% prezzo unitario dell’energia.', bonus:{priceMult:0.2} },
+  { id:'price_2', cat:'Vendita', name:'Tariffe Dinamiche', cost:600, req:'price_1', desc:'+35% prezzo unitario dell’energia.', bonus:{priceMult:0.35} },
+  // Ricerca (4)
+  { id:'res_1', cat:'Ricerca', name:'Analisi Dati', cost:45, req:null, desc:'Sblocca Centro Ricerca Medio.', unlock:'res2' },
+  { id:'res_2', cat:'Ricerca', name:'Simulazioni Avanzate', cost:280, req:'res_1', desc:'Sblocca Grande Centro Ricerca.', unlock:'res3' },
+  { id:'res_3', cat:'Ricerca', name:'AI di Laboratorio', cost:1300, req:'res_2', desc:'Sblocca Laboratorio Avanzato.', unlock:'res4' },
+  { id:'res_4', cat:'Ricerca', name:'Singolarità Scientifica', cost:6000, req:'res_3', desc:'Sblocca Centro Ricerca Industriale.', unlock:'res5' },
+  // Accumulo (2)
+  { id:'batt_1', cat:'Accumulo', name:'Celle agli Ioni', cost:85, req:null, desc:'Sblocca Accumulatore Avanzato.', unlock:'batt2' },
+  { id:'batt_2', cat:'Accumulo', name:'Stato Solido', cost:520, req:'batt_1', desc:'+100% capacità di tutte le batterie.', bonus:{battMult:1.0} },
+  // Reattori Avanzati (4)
+  { id:'arc_1', cat:'Reattori', name:'Contenimento ad Arco', cost:420, req:'geo_1', desc:'Sblocca Reattore ad Arco.', unlock:'arc' },
+  { id:'tesla_1', cat:'Reattori', name:'Risonanza Tesla', cost:1500, req:'arc_1', desc:'Sblocca Reattore Tesla.', unlock:'tesla' },
+  { id:'nuc_1', cat:'Reattori', name:'Fissione Controllata', cost:4200, req:'tesla_1', desc:'Sblocca Reattore Nucleare.', unlock:'nuclear' },
+  { id:'fus_1', cat:'Reattori', name:'Fusione Stellare', cost:12000, req:'nuc_1', desc:'Sblocca Reattore a Fusione.', unlock:'fusion' },
+  // Espansione & Automazione (3)
+  { id:'ctrl_1', cat:'Automazione', name:'Telematica di Rete', cost:70, req:null, desc:'Sblocca Centro di Controllo.', unlock:'ctrl' },
+  { id:'auto_1', cat:'Automazione', name:'Manutenzione Predittiva', cost:210, req:'ctrl_1', desc:'Sblocca Struttura Supporto e riduce usura.', unlock:'support', bonus:{wearMult:-0.25} },
+  { id:'land_1', cat:'Espansione', name:'Ingegneria Costiera', cost:150, req:null, desc:'Riduce costo di sblocco terreni del 20%.', bonus:{landDisc:0.2} },
+];
+
+const UPGRADES = [
+  { id:'prod', name:'Produzione Globale', icon:'⚡', desc:'+18% produzione di calore ed eolico.', baseCost:120, costMult:1.65, bonusPerLvl:0.18 },
+  { id:'cap', name:'Capacità Termica', icon:'🔥', desc:'+20% capacità dei generatori.', baseCost:150, costMult:1.7, bonusPerLvl:0.20 },
+  { id:'eff', name:'Efficienza Conversione', icon:'📈', desc:'+12% efficienza di conversione.', baseCost:220, costMult:1.75, bonusPerLvl:0.12 },
+  { id:'sell', name:'Capacità di Vendita', icon:'💰', desc:'+22% energia venduta dagli uffici.', baseCost:130, costMult:1.65, bonusPerLvl:0.22 },
+  { id:'hp', name:'Durata & Stabilità', icon:'🛡️', desc:'+20% resistenza e -8% usura.', baseCost:160, costMult:1.6, bonusPerLvl:0.20 },
+  { id:'rp', name:'Velocità Ricerca', icon:'🔬', desc:'+20% punti ricerca al secondo.', baseCost:180, costMult:1.7, bonusPerLvl:0.20 },
+];
+
+const PRESTIGE_UPGRADES = [
+  { id:'p_money', name:'Dividendi d’Élite', desc:'+25% guadagni totali permanenti.', baseCost:1, costMult:2 },
+  { id:'p_prod', name:'Turbine Overclock', desc:'+25% produzione globale permanente.', baseCost:1, costMult:2 },
+  { id:'p_eff', name:'Condotti Ideali', desc:'+20% conversione permanente.', baseCost:2, costMult:2.2 },
+  { id:'p_sell', name:'Monopolio Globale', desc:'+25% capacità vendita permanente.', baseCost:1, costMult:2 },
+  { id:'p_rp', name:'Accademia Centrale', desc:'+30% velocità ricerca permanente.', baseCost:1, costMult:2 },
+];
+
+const ACHIEVEMENTS = [
+  { id:'a1', name:'Prima Scintilla', desc:'Costruisci 1 edificio.', reward:{money:50}, check:s=>s.buildingsCount>=1 },
+  { id:'a2', name:'Piccola Rete', desc:'Costruisci 5 edifici.', reward:{money:150}, check:s=>s.buildingsCount>=5 },
+  { id:'a3', name:'Imprenditore', desc:'Costruisci 10 centrali di produzione.', reward:{money:500}, check:s=>s.prodCount>=10 },
+  { id:'a4', name:'Complesso Industriale', desc:'Costruisci 25 edifici.', reward:{rp:40}, check:s=>s.buildingsCount>=25 },
+  { id:'a5', name:'Metropoli Energetica', desc:'Costruisci 50 edifici.', reward:{rp:150}, check:s=>s.buildingsCount>=50 },
+  { id:'a6', name:'Primo Guadagno', desc:'Guadagna $200 totali.', reward:{money:100}, check:s=>s.totalMoney>=200 },
+  { id:'a7', name:'Migliaia', desc:'Guadagna $5.000 totali.', reward:{rp:25}, check:s=>s.totalMoney>=5000 },
+  { id:'a8', name:'Magnate', desc:'Guadagna $100.000 totali.', reward:{rp:120}, check:s=>s.totalMoney>=100000 },
+  { id:'a9', name:'Milionario', desc:'Guadagna $1.000.000 totali.', reward:{money:100000}, check:s=>s.totalMoney>=1e6 },
+  { id:'a10', name:'Primo Watt', desc:'Vendi 100 unità di energia.', reward:{money:80}, check:s=>s.totalSold>=100 },
+  { id:'a11', name:'Fornitore Locale', desc:'Vendi 5.000 unità di energia.', reward:{money:600}, check:s=>s.totalSold>=5000 },
+  { id:'a12', name:'Rete Nazionale', desc:'Vendi 100.000 unità di energia.', reward:{rp:90}, check:s=>s.totalSold>=100000 },
+  { id:'a13', name:'Prima Scoperta', desc:'Completa 1 ricerca.', reward:{money:120}, check:s=>s.techCount>=1 },
+  { id:'a14', name:'Ricercatore', desc:'Completa 8 ricerche.', reward:{rp:60}, check:s=>s.techCount>=8 },
+  { id:'a15', name:'Scienziato Capo', desc:'Completa 20 ricerche.', reward:{rp:250}, check:s=>s.techCount>=20 },
+  { id:'a16', name:'Albero Quasi Completo', desc:'Completa 30 ricerche.', reward:{money:250000}, check:s=>s.techCount>=30 },
+  { id:'a17', name:'Era del Carbone', desc:'Costruisci una Centrale a Carbone.', reward:{money:300}, check:s=>s.hasType.coal },
+  { id:'a18', name:'Forza della Terra', desc:'Costruisci una Centrale Geotermica.', reward:{rp:50}, check:s=>s.hasType.geo },
+  { id:'a19', name:'Energia ad Arco', desc:'Costruisci un Reattore ad Arco.', reward:{rp:150}, check:s=>s.hasType.arc },
+  { id:'a20', name:'Genio di Tesla', desc:'Costruisci un Reattore Tesla.', reward:{rp:350}, check:s=>s.hasType.tesla },
+  { id:'a21', name:'Era Atomica', desc:'Costruisci un Reattore Nucleare.', reward:{money:50000}, check:s=>s.hasType.nuclear },
+  { id:'a22', name:'Stella in Terra', desc:'Costruisci un Reattore a Fusione.', reward:{money:500000}, check:s=>s.hasType.fusion },
+  { id:'a23', name:'Alta Produzione', desc:'Produci 100 E/s.', reward:{money:1500}, check:s=>s.elecRate>=100 },
+  { id:'a24', name:'Mega Rete', desc:'Produci 1.000 E/s.', reward:{rp:200}, check:s=>s.elecRate>=1000 },
+  { id:'a25', name:'Espansione Isolana', desc:'Sblocca la seconda isola.', reward:{money:2000}, check:s=>s.islandUnlocked>=2 },
+  { id:'a26', name:'Disboscamento', desc:'Rimuovi 3 ostacoli.', reward:{money:180}, check:s=>s.obstaclesCleared>=3 },
+];
+
+const ISLANDS = [
+  { id:1, name:'Isola Iniziale', size:8, cost:0, landBaseCost:60 },
+  { id:2, name:'Arcipelago Solare', size:10, cost:15000, landBaseCost:400 },
+  { id:3, name:'Atollo Industriale', size:12, cost:250000, landBaseCost:2500 },
+];
+
+/* =========================================================
+   STATO DI GIOCO
+   ========================================================= */
+let state = null;
+let runtime = {
+  cat: 'prod',
+  tool: 'select',
+  buildId: null,
+  selectedCell: null, // {x,y}
+  moveFrom: null,
+  zoom: 1,
+  panX: 0, panY: 0,
+  showConn: true,
+  dragging: false, dragStartX:0, dragStartY:0, startPanX:0, startPanY:0,
+  sound: true,
+  lastStats: { heatProd:0, genCap:0, heatConv:0, elecProd:0, elecSold:0, elecUnsold:0, moneyRate:0, rpRate:0, battStored:0, battCap:0, eff:1, risk:0, price:1 },
+  links: [], // [{x1,y1,x2,y2,type}]
+  activeEvent: null, // {name, mult, endTime}
+  lastTick: Date.now()
+};
+
+function defaultState() {
+  const size = 8;
+  const grid = [];
+  for (let y=0; y<size; y++) {
+    const row = [];
+    for (let x=0; x<size; x++) {
+      const unlocked = (x >= 1 && x <= 5 && y >= 1 && y <= 5);
+      let obs = null;
+      if (unlocked && ((x===1 && y===1) || (x===5 && y===4) || (x===3 && y===2))) obs = 'tree';
+      if (!unlocked && Math.random()<0.25) obs = Math.random()<0.6?'tree':'rock';
+      row.push({ unlocked, obs, b: null });
+    }
+    grid.push(row);
+  }
+  return {
+    version: 1,
+    money: 160,
+    totalMoney: 160,
+    rp: 0,
+    totalSold: 0,
+    totalConverted: 0,
+    gridSize: size,
+    island: 1,
+    grid,
+    techs: {},
+    upgrades: { prod:0, cap:0, eff:0, sell:0, hp:0, rp:0 },
+    ach: {},
+    prestige: { shards:0, resets:0, upg:{ p_money:0, p_prod:0, p_eff:0, p_sell:0, p_rp:0 } },
+    stats: { obstaclesCleared:0, clearCharges:5, maxClearCharges:5, lastClearRegen:Date.now(), lastGift:0, offlineEarned:0 },
+    quests: [],
+    lastSave: Date.now(),
+    settings: { sound: true }
+  };
+}
+
+/* =========================================================
+   UTILITÀ & FORMATTAZIONE
+   ========================================================= */
+function fmt(n) {
+  if (!isFinite(n)) return '0';
+  const abs = Math.abs(n);
+  if (abs >= 1e12) return (n/1e12).toFixed(2)+'T';
+  if (abs >= 1e9) return (n/1e9).toFixed(2)+'B';
+  if (abs >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if (abs >= 1e3) return (n/1e3).toFixed(2)+'k';
+  if (abs >= 100) return n.toFixed(0);
+  if (abs >= 10) return n.toFixed(1);
+  return n.toFixed(2);
+}
+
+function playBeep(freq=440, dur=0.06, type='sine') {
+  if (!state || !state.settings.sound) return;
+  try {
+    const ctx = playBeep.ctx || (playBeep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.value = 0.04;
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+
+function toast(msg, color='var(--accent)') {
+  const area = document.getElementById('toast-area');
+  area.innerHTML = `<span class="toast" style="border-color:${color}">${msg}</span>`;
+}
+
+function getTechBonus(key) {
+  let v = 0;
+  for (const t of TECHS) {
+    if (state.techs[t.id] && t.bonus && t.bonus[key]) v += t.bonus[key];
+  }
+  return v;
+}
+
+function getPrestigeMult(id) {
+  const lvl = state.prestige.upg[id] || 0;
+  const per = id==='p_eff' ? 0.2 : id==='p_rp' ? 0.3 : 0.25;
+  return 1 + lvl * per;
+}
+
+function getUpgradeCost(upg, buyCount=1) {
+  let total = 0;
+  const start = state.upgrades[upg.id] || 0;
+  for (let i=0; i<buyCount; i++) {
+    total += Math.floor(upg.baseCost * Math.pow(upg.costMult, start+i));
+  }
+  return total;
+}
+
+function isBuildingUnlocked(def) {
+  return !def.reqTech || !!state.techs[def.reqTech];
+}
+
+/* =========================================================
+   MOTORE DI SIMULAZIONE & CONNESSIONI ORTOGONALI
+   ========================================================= */
+function getNeighbors(x,y) {
+  const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+  const res = [];
+  for (const [dx,dy] of dirs) {
+    const nx = x+dx, ny = y+dy;
+    if (nx>=0 && ny>=0 && nx<state.gridSize && ny<state.gridSize) {
+      res.push({x:nx, y:ny, cell: state.grid[ny][nx]});
+    }
+  }
+  return res;
+}
+
+function computeNetwork(dtSec) {
+  const gs = state.gridSize;
+  const prodMult = (1 + (state.upgrades.prod||0)*0.18) * getPrestigeMult('p_prod');
+  const capMult = (1 + (state.upgrades.cap||0)*0.20);
+  const effMult = (1 + (state.upgrades.eff||0)*0.12 + getTechBonus('effMult')) * getPrestigeMult('p_eff');
+  const sellMult = (1 + (state.upgrades.sell||0)*0.22) * getPrestigeMult('p_sell');
+  const rpMult = (1 + (state.upgrades.rp||0)*0.20) * getPrestigeMult('p_rp');
+  const battMult = 1 + getTechBonus('battMult');
+  const wearMult = Math.max(0.25, 1 + getTechBonus('wearMult') - (state.upgrades.hp||0)*0.08);
+  let price = (1 + getTechBonus('priceMult')) * getPrestigeMult('p_money');
+  if (runtime.activeEvent && Date.now() < runtime.activeEvent.endTime) {
+    price *= runtime.activeEvent.mult;
+  }
+
+  let links = [];
+  let windElec = 0;
+  let totalHeatProd = 0;
+  let totalGenCap = 0;
+  let totalHeatConv = 0;
+  let genElec = 0;
+  let totalSellCap = 0;
+  let totalRpRate = 0;
+  let battCap = 0;
+  let battStored = 0;
+  let battChargeRate = 0;
+  let battDischargeRate = 0;
+
+  // 1. Reset contatori per cella & calcolo aure
+  for (let y=0; y<gs; y++) {
+    for (let x=0; x<gs; x++) {
+      const b = state.grid[y][x].b;
+      if (!b) continue;
+      b.heatOut = 0; b.heatIn = 0; b.elecOut = 0; b.overload = 0; b.aura = 1; b.hpAura = 1;
+      for (const n of getNeighbors(x,y)) {
+        if (n.cell.b && !n.cell.b.broken) {
+          const nd = BUILDINGS[n.cell.b.id];
+          if (nd.bonusAura) b.aura += nd.bonusAura;
+          if (nd.hpAura) b.hpAura *= (1 - nd.hpAura);
+        }
+      }
+    }
+  }
+
+  // 2. Produzione diretta, Calore & Capacità
+  const heatSources = [];
+  const generators = [];
+  const batteries = [];
+
+  for (let y=0; y<gs; y++) {
+    for (let x=0; x<gs; x++) {
+      const b = state.grid[y][x].b;
+      if (!b || b.broken) continue;
+      const d = BUILDINGS[b.id];
+      const lvlMult = 1 + (b.lvl-1)*0.45;
+      if (d.elec > 0) {
+        const wBonus = b.id==='wind' ? (1+getTechBonus('windMult')) : 1;
+        b.elecOut = d.elec * lvlMult * prodMult * wBonus * b.aura;
+        windElec += b.elecOut;
+      }
+      if (d.heat > 0) {
+        let tBonus = 1;
+        if (b.id==='solar') tBonus += getTechBonus('solarMult');
+        if (b.id==='coal') tBonus += getTechBonus('coalMult');
+        if (b.id==='geo') tBonus += getTechBonus('geoMult');
+        b.heatOut = d.heat * lvlMult * prodMult * tBonus * b.aura;
+        totalHeatProd += b.heatOut;
+        heatSources.push({x,y,b,d});
+      }
+      if (d.heatCap > 0) {
+        b.maxCap = d.heatCap * lvlMult * capMult * b.aura;
+        totalGenCap += b.maxCap;
+        generators.push({x,y,b,d});
+      }
+      if (d.sellCap > 0) {
+        totalSellCap += d.sellCap * lvlMult * sellMult * b.aura;
+      }
+      if (d.rp > 0) {
+        totalRpRate += d.rp * lvlMult * rpMult * b.aura;
+      }
+      if (d.cap > 0) {
+        const cap = d.cap * lvlMult * battMult;
+        b.maxStored = cap;
+        if (b.stored === undefined) b.stored = 0;
+        if (b.stored > cap) b.stored = cap;
+        battCap += cap;
+        battStored += b.stored;
+        battChargeRate += d.charge * lvlMult;
+        battDischargeRate += d.discharge * lvlMult;
+        batteries.push(b);
+      }
+    }
+  }
+
+  // 3. Connessioni ortogonali: distribuisci calore da ogni sorgente ai generatori adiacenti
+  for (const hs of heatSources) {
+    const adjGens = [];
+    for (const n of getNeighbors(hs.x, hs.y)) {
+      if (n.cell.b && !n.cell.b.broken && BUILDINGS[n.cell.b.id].heatCap > 0) {
+        adjGens.push({x:n.x, y:n.y, b:n.cell.b, d:BUILDINGS[n.cell.b.id]});
+      }
+    }
+    if (adjGens.length > 0) {
+      const share = hs.b.heatOut / adjGens.length;
+      for (const g of adjGens) {
+        g.b.heatIn += share;
+        links.push({x1:hs.x, y1:hs.y, x2:g.x, y2:g.y, type:'heat'});
+      }
+    }
+  }
+
+  // 4. Conversione calore -> elettricità & gestione sovraccarico
+  let maxRisk = 0;
+  for (const g of generators) {
+    if (g.b.heatIn <= 0) continue;
+    const ratio = g.b.heatIn / g.b.maxCap;
+    g.b.overload = ratio;
+    const usableHeat = Math.min(g.b.heatIn, g.b.maxCap);
+    let eff = g.d.eff * effMult * g.b.aura;
+    if (ratio > 1) {
+      // Sovraccarico: riduce efficienza e danneggia la struttura
+      eff *= Math.max(0.4, 1 - (ratio - 1) * 0.5);
+      const dmg = (ratio - 1) * 8 * wearMult * g.b.hpAura * dtSec;
+      g.b.hp = Math.max(0, g.b.hp - dmg);
+      if (g.b.hp <= 0) {
+        g.b.broken = true;
+        playBeep(180, 0.25, 'sawtooth');
+        toast(`⚠️ Guasto! ${g.d.name} sovraccaricato!`, 'var(--danger)');
+      }
+    } else {
+      // Ripristino lento se stabile
+      const maxHp = g.d.hp * (1 + (state.upgrades.hp||0)*0.2);
+      g.b.hp = Math.min(maxHp, g.b.hp + 1.5 * dtSec);
+    }
+    if (ratio > maxRisk) maxRisk = ratio;
+    totalHeatConv += usableHeat;
+    const elec = usableHeat * eff;
+    g.b.elecOut = elec;
+    genElec += elec;
+  }
+
+  // 5. Vendita & Batterie
+  const totalElecProd = windElec + genElec;
+  let avail = totalElecProd * dtSec;
+  const sellDemand = totalSellCap * dtSec;
+  let sold = Math.min(avail, sellDemand);
+  avail -= sold;
+
+  // Se c'è surplus, carica batterie
+  if (avail > 0 && battCap > battStored) {
+    const canCharge = Math.min(avail, battChargeRate * dtSec, battCap - battStored);
+    let rem = canCharge;
+    for (const bat of batteries) {
+      if (rem <= 0) break;
+      const room = bat.maxStored - bat.stored;
+      const add = Math.min(rem, room);
+      bat.stored += add;
+      rem -= add;
+    }
+    avail -= canCharge;
+    battStored += canCharge;
+  }
+  // Se manca energia agli uffici, scarica batterie
+  if (sold < sellDemand && battStored > 0) {
+    const needed = sellDemand - sold;
+    const canDis = Math.min(needed, battDischargeRate * dtSec, battStored);
+    let rem = canDis;
+    for (const bat of batteries) {
+      if (rem <= 0) break;
+      const take = Math.min(rem, bat.stored);
+      bat.stored -= take;
+      rem -= take;
+    }
+    sold += canDis;
+    battStored -= canDis;
+  }
+
+  const revenue = sold * price;
+  state.money += revenue;
+  state.totalMoney += revenue;
+  state.totalSold += sold;
+  state.totalConverted += totalHeatConv * dtSec;
+  state.rp += totalRpRate * dtSec;
+
+  // Rigenerazione cariche rimozione ostacoli
+  const now = Date.now();
+  if (state.stats.clearCharges < state.stats.maxClearCharges && now - state.stats.lastClearRegen >= 20000) {
+    state.stats.clearCharges++;
+    state.stats.lastClearRegen = now;
+  }
+
+  runtime.links = links;
+  runtime.lastStats = {
+    heatProd: totalHeatProd,
+    genCap: totalGenCap,
+    heatConv: totalHeatConv,
+    elecProd: totalElecProd,
+    elecSold: sold / dtSec,
+    elecUnsold: Math.max(0, totalElecProd - sold/dtSec),
+    moneyRate: revenue / dtSec,
+    rpRate: totalRpRate,
+    battStored, battCap,
+    eff: totalHeatProd > 0 ? Math.min(1, totalHeatConv / totalHeatProd) : 1,
+    risk: Math.min(200, maxRisk * 100),
+    price
+  };
+}
+
+/* =========================================================
+   RENDERING GRIGLIA & UI
+   ========================================================= */
+function renderBuildList() {
+  const list = document.getElementById('build-list');
+  list.innerHTML = '';
+  const items = Object.values(BUILDINGS).filter(b => b.cat === runtime.cat);
+  for (const b of items) {
+    const unlocked = isBuildingUnlocked(b);
+    const el = document.createElement('div');
+    el.className = 'build-card' + (unlocked ? '' : ' locked') + (runtime.buildId===b.id && runtime.tool==='build' ? ' selected' : '');
+    let sub = '';
+    if (b.elec) sub = `⚡ +${b.elec}/s`;
+    else if (b.heat) sub = `🔥 +${b.heat}/s`;
+    else if (b.heatCap) sub = `⚙️ Cap ${b.heatCap}/s • ${Math.round(b.eff*100)}%`;
+    else if (b.sellCap) sub = `💰 Vende ${b.sellCap}/s`;
+    else if (b.rp) sub = `🔬 +${b.rp} RP/s`;
+    else if (b.cap) sub = `🔋 ${b.cap} max`;
+    else sub = `✨ Aura supporto`;
+
+    el.innerHTML = `
+      <div class="b-icon" style="background:${b.color}">${b.icon}</div>
+      <div class="b-info">
+        <div class="b-name">${b.name}</div>
+        <div class="b-sub">${unlocked ? sub : '🔒 Richiede ricerca'}</div>
+        <div class="b-cost">$${fmt(b.cost)}</div>
+      </div>
+    `;
+    if (unlocked) {
+      el.onclick = () => {
+        runtime.tool = 'build';
+        runtime.buildId = b.id;
+        updateToolButtons();
+        renderBuildList();
+        if (window.innerWidth <= 900) toggleDrawer('left', false);
+      };
+    }
+    list.appendChild(el);
+  }
+}
+
+function setCat(cat) {
+  runtime.cat = cat;
+  document.querySelectorAll('#cat-tabs .tab').forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
+  renderBuildList();
+}
+
+function setTool(tool) {
+  runtime.tool = tool;
+  if (tool !== 'build') runtime.buildId = null;
+  runtime.moveFrom = null;
+  updateToolButtons();
+  renderBuildList();
+}
+
+function updateToolButtons() {
+  ['select','move','clear','del'].forEach(t => {
+    const btn = document.getElementById('tool-'+t);
+    if (btn) btn.classList.toggle('active', runtime.tool === t);
+  });
+}
+
+function renderGrid() {
+  const gs = state.gridSize;
+  const cont = document.getElementById('grid-container');
+  cont.style.gridTemplateColumns = `repeat(${gs}, var(--cell))`;
+  cont.innerHTML = '';
+
+  const isl = ISLANDS[state.island-1];
+  const landCost = Math.floor(isl.landBaseCost * (1 - getTechBonus('landDisc')));
+
+  for (let y=0; y<gs; y++) {
+    for (let x=0; x<gs; x++) {
+      const c = state.grid[y][x];
+      const div = document.createElement('div');
+      div.className = 'cell';
+      div.dataset.x = x; div.dataset.y = y;
+
+      if (!c.unlocked) {
+        div.classList.add('locked-land');
+        div.innerHTML = `<div>$${fmt(landCost)}</div>`;
+      } else if (c.obs) {
+        div.innerHTML = `<span class="obstacle">${c.obs==='tree'?'🌲':'🪨'}</span>`;
+      } else if (c.b) {
+        const d = BUILDINGS[c.b.id];
+        const maxHp = d.hp * (1 + (state.upgrades.hp||0)*0.2);
+        const hpPct = Math.max(0, Math.min(100, (c.b.hp/maxHp)*100));
+        if (c.b.broken) div.classList.add('broken');
+        div.innerHTML = `
+          <div class="entity" style="background:${d.color}">
+            <span class="${d.spin && !c.b.broken ? 'spin':''}">${c.b.broken?'💥':d.icon}</span>
+            <span class="lvl-badge">${c.b.lvl}</span>
+            <div class="hp-bar"><div class="hp-fill" style="width:${hpPct}%; background:${hpPct<35?'var(--danger)':hpPct<70?'var(--warn)':'var(--elec)'}"></div></div>
+          </div>
+        `;
+      }
+
+      if (runtime.selectedCell && runtime.selectedCell.x===x && runtime.selectedCell.y===y) {
+        div.classList.add('selected-cell');
+      }
+
+      div.onclick = (e) => { e.stopPropagation(); onCellClick(x,y); };
+      div.onmouseenter = (e) => onCellHover(x,y,e);
+      div.onmouseleave = () => {
+        document.getElementById('tooltip').style.display='none';
+        div.classList.remove('preview-ok','preview-bad');
+      };
+      cont.appendChild(div);
+    }
+  }
+  drawConnections();
+}
+
+function drawConnections() {
+  const svg = document.getElementById('conn-svg');
+  const cont = document.getElementById('grid-container');
+  const w = cont.offsetWidth, h = cont.offsetHeight;
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.innerHTML = '';
+  if (!runtime.showConn) return;
+
+  const cellStep = 58; // 56px + 2px gap
+  const pad = 6 + 28;
+  for (const l of runtime.links) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', pad + l.x1 * cellStep);
+    line.setAttribute('y1', pad + l.y1 * cellStep);
+    line.setAttribute('x2', pad + l.x2 * cellStep);
+    line.setAttribute('y2', pad + l.y2 * cellStep);
+    line.setAttribute('class', 'flow-line');
+    svg.appendChild(line);
+  }
+}
+
+function onCellHover(x,y,e) {
+  const c = state.grid[y][x];
+  const div = document.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+  if (runtime.tool === 'build' && runtime.buildId) {
+    const d = BUILDINGS[runtime.buildId];
+    const ok = c.unlocked && !c.obs && !c.b && state.money >= d.cost;
+    div.classList.add(ok ? 'preview-ok' : 'preview-bad');
+  }
+  const tip = document.getElementById('tooltip');
+  if (c.b) {
+    const d = BUILDINGS[c.b.id];
+    tip.innerHTML = `<b>${d.icon} ${d.name} (Lv.${c.b.lvl})</b><br>${d.desc}<br>
+      ${c.b.heatOut?`🔥 Produce: ${fmt(c.b.heatOut)}/s<br>`:''}
+      ${c.b.elecOut?`⚡ Eroga: ${fmt(c.b.elecOut)}/s<br>`:''}
+      ${c.b.maxCap?`⚙️ Carico: ${Math.round(c.b.overload*100)}%<br>`:''}
+      ${c.b.broken?'<span style="color:var(--danger)">GUASTO - Clicca per riparare</span>':''}`;
+    tip.style.display = 'block';
+    tip.style.left = (e.clientX + 12) + 'px';
+    tip.style.top = (e.clientY + 12) + 'px';
+  } else if (c.obs) {
+    tip.innerHTML = `<b>${c.obs==='tree'?'🌲 Albero':'🪨 Roccia'}</b><br>Usa lo strumento 🪓 Ostac. per rimuovere.<br>Cariche: ${state.stats.clearCharges}/${state.stats.maxClearCharges}`;
+    tip.style.display = 'block';
+    tip.style.left = (e.clientX + 12) + 'px';
+    tip.style.top = (e.clientY + 12) + 'px';
+  } else {
+    tip.style.display = 'none';
+  }
+}
+
+function onCellClick(x,y) {
+  const c = state.grid[y][x];
+  // Acquisto terreno
+  if (!c.unlocked) {
+    const isl = ISLANDS[state.island-1];
+    const cost = Math.floor(isl.landBaseCost * (1 - getTechBonus('landDisc')));
+    if (state.money >= cost) {
+      state.money -= cost;
+      c.unlocked = true;
+      playBeep(520, 0.08);
+      toast(`✅ Terreno acquistato (-$${fmt(cost)})`);
+      renderGrid();
+    } else {
+      toast(`Serve $${fmt(cost)} per sbloccare questo terreno!`, 'var(--warn)');
+    }
+    return;
+  }
+
+  // Rimozione ostacoli
+  if (runtime.tool === 'clear') {
+    if (!c.obs) return toast('Nessun ostacolo qui.');
+    if (state.stats.clearCharges <= 0) return toast('Cariche esaurite! Attendi la ricarica.', 'var(--warn)');
+    c.obs = null;
+    state.stats.clearCharges--;
+    state.stats.obstaclesCleared++;
+    playBeep(320, 0.07);
+    toast(`🪓 Ostacolo rimosso! (${state.stats.clearCharges}/${state.stats.maxClearCharges} cariche)`);
+    renderGrid();
+    return;
+  }
+
+  // Costruzione
+  if (runtime.tool === 'build' && runtime.buildId) {
+    if (c.obs) return toast('Rimuovi prima l’ostacolo!', 'var(--warn)');
+    if (c.b) return toast('Cella già occupata!', 'var(--warn)');
+    const d = BUILDINGS[runtime.buildId];
+    if (state.money < d.cost) return toast(`Denaro insufficiente! Serve $${fmt(d.cost)}`, 'var(--warn)');
+    state.money -= d.cost;
+    c.b = { id: d.id, lvl: 1, hp: d.hp, broken: false, stored: 0 };
+    runtime.selectedCell = {x,y};
+    playBeep(600, 0.06);
+    computeNetwork(0.01);
+    renderGrid();
+    renderInspector();
+    return;
+  }
+
+  // Eliminazione
+  if (runtime.tool === 'del') {
+    if (!c.b) return;
+    const d = BUILDINGS[c.b.id];
+    if (confirm(`Vuoi eliminare ${d.name}? Rimborso del 50% ($${fmt(d.cost*0.5)}).`)) {
+      state.money += d.cost * 0.5;
+      c.b = null;
+      runtime.selectedCell = null;
+      playBeep(220, 0.08);
+      computeNetwork(0.01);
+      renderGrid();
+      renderInspector();
+    }
+    return;
+  }
+
+  // Spostamento
+  if (runtime.tool === 'move') {
+    if (!runtime.moveFrom) {
+      if (!c.b) return toast('Seleziona prima un edificio da spostare.');
+      runtime.moveFrom = {x,y};
+      runtime.selectedCell = {x,y};
+      toast('Ora clicca su una cella libera dove spostarlo.');
+      renderGrid();
+    } else {
+      if (c.obs || c.b) return toast('Cella di destinazione non valida!', 'var(--warn)');
+      const from = state.grid[runtime.moveFrom.y][runtime.moveFrom.x];
+      c.b = from.b;
+      from.b = null;
+      runtime.selectedCell = {x,y};
+      runtime.moveFrom = null;
+      playBeep(480, 0.06);
+      computeNetwork(0.01);
+      renderGrid();
+      renderInspector();
+    }
+    return;
+  }
+
+  // Selezione
+  runtime.selectedCell = {x,y};
+  renderGrid();
+  renderInspector();
+  if (window.innerWidth <= 900 && c.b) toggleDrawer('right', true);
+}
+
+function renderInspector() {
+  const card = document.getElementById('inspector-card');
+  if (!runtime.selectedCell) {
+    card.innerHTML = `<h3><span>📋 Ispettore</span></h3><div style="color:var(--muted); font-size:11px;">Seleziona una cella sulla mappa.</div>`;
+    return;
+  }
+  const {x,y} = runtime.selectedCell;
+  const c = state.grid[y][x];
+  if (!c.b) {
+    card.innerHTML = `<h3><span>📋 Cella (${x+1},${y+1})</span></h3><div style="color:var(--muted); font-size:11px;">${c.obs?'Contiene un ostacolo.':'Libera.'}</div>`;
+    return;
+  }
+  const b = c.b;
+  const d = BUILDINGS[b.id];
+  const upgCost = Math.floor(d.cost * Math.pow(1.75, b.lvl));
+  const repCost = Math.max(10, Math.floor(d.cost * 0.25));
+  const maxHp = d.hp * (1 + (state.upgrades.hp||0)*0.2);
+
+  card.innerHTML = `
+    <h3><span>${d.icon} ${d.name}</span> <span class="badge">Lv.${b.lvl}</span></h3>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">${d.desc}</div>
+    <div class="stat-row"><span>Integrità</span><span>${Math.round(b.hp)}/${Math.round(maxHp)}</span></div>
+    ${b.heatOut?`<div class="stat-row"><span>Calore prodotto</span><span style="color:var(--heat)">${fmt(b.heatOut)}/s</span></div>`:''}
+    ${b.maxCap?`<div class="stat-row"><span>Carico generatore</span><span>${Math.round(b.overload*100)}%</span></div>`:''}
+    ${b.elecOut?`<div class="stat-row"><span>Elettricità</span><span style="color:var(--elec)">${fmt(b.elecOut)}/s</span></div>`:''}
+    ${d.sellCap?`<div class="stat-row"><span>Vendita base</span><span style="color:var(--money)">${fmt(d.sellCap*(1+(b.lvl-1)*0.45))}/s</span></div>`:''}
+    ${d.cap?`<div class="stat-row"><span>Accumulo</span><span>${fmt(b.stored)}/${fmt(b.maxStored||d.cap)}</span></div>`:''}
+    <div style="display:flex; flex-direction:column; gap:5px; margin-top:8px;">
+      <button class="success" onclick="upgradeSelected()">⬆️ Livello ${b.lvl+1} ($${fmt(upgCost)})</button>
+      ${b.broken || b.hp < maxHp*0.95 ? `<button class="gold" onclick="repairSelected()">🔧 Ripara ($${fmt(repCost)})</button>`:''}
+      <button class="danger" onclick="deleteSelected()">🗑️ Elimina (+$${fmt(d.cost*0.5)})</button>
+    </div>
+  `;
+}
+
+function upgradeSelected() {
+  if (!runtime.selectedCell) return;
+  const b = state.grid[runtime.selectedCell.y][runtime.selectedCell.x].b;
+  if (!b) return;
+  const d = BUILDINGS[b.id];
+  const cost = Math.floor(d.cost * Math.pow(1.75, b.lvl));
+  if (state.money < cost) return toast(`Serve $${fmt(cost)}!`, 'var(--warn)');
+  state.money -= cost;
+  b.lvl++;
+  b.hp = d.hp * (1 + (state.upgrades.hp||0)*0.2);
+  playBeep(700, 0.08);
+  renderGrid(); renderInspector();
+}
+
+function repairSelected() {
+  if (!runtime.selectedCell) return;
+  const b = state.grid[runtime.selectedCell.y][runtime.selectedCell.x].b;
+  if (!b) return;
+  const d = BUILDINGS[b.id];
+  const cost = Math.max(10, Math.floor(d.cost * 0.25));
+  if (state.money < cost) return toast(`Serve $${fmt(cost)} per riparare!`, 'var(--warn)');
+  state.money -= cost;
+  b.broken = false;
+  b.hp = d.hp * (1 + (state.upgrades.hp||0)*0.2);
+  playBeep(560, 0.08);
+  toast('🔧 Struttura riparata!');
+  renderGrid(); renderInspector();
+}
+
+function deleteSelected() {
+  if (!runtime.selectedCell) return;
+  const {x,y} = runtime.selectedCell;
+  const c = state.grid[y][x];
+  if (!c.b) return;
+  const d = BUILDINGS[c.b.id];
+  state.money += d.cost * 0.5;
+  c.b = null;
+  runtime.selectedCell = null;
+  renderGrid(); renderInspector();
+}
+
+function updateHUD() {
+  const s = runtime.lastStats;
+  document.getElementById('res-money').textContent = '$'+fmt(state.money);
+  document.getElementById('rate-money').textContent = '+$'+fmt(s.moneyRate)+'/s';
+  document.getElementById('res-heat').textContent = `${fmt(s.heatProd)}/${fmt(s.genCap)}`;
+  document.getElementById('rate-heat').textContent = `${Math.round(s.risk)}% carico`;
+  document.getElementById('res-elec').textContent = `${fmt(s.elecProd)}/s`;
+  document.getElementById('rate-elec').textContent = `Vend: ${fmt(s.elecSold)}/s`;
+  document.getElementById('res-batt').textContent = `${fmt(s.battStored)}/${fmt(s.battCap)}`;
+  document.getElementById('rate-batt').textContent = s.battCap>0 ? Math.round((s.battStored/s.battCap)*100)+'%' : '0%';
+  document.getElementById('res-rp').textContent = fmt(state.rp);
+  document.getElementById('rate-rp').textContent = '+'+fmt(s.rpRate)+'/s';
+
+  document.getElementById('st-price').textContent = `$${fmt(s.price)}/E`;
+  document.getElementById('st-heat').textContent = `${fmt(s.heatProd)}/s`;
+  document.getElementById('st-cap').textContent = `${fmt(s.genCap)}/s`;
+  document.getElementById('st-eff').textContent = `${Math.round(s.eff*100)}%`;
+  document.getElementById('st-risk').textContent = `${Math.round(s.risk)}%`;
+  const rb = document.getElementById('risk-bar');
+  rb.style.width = Math.min(100, s.risk)+'%';
+  rb.style.background = s.risk>100 ? 'var(--danger)' : s.risk>80 ? 'var(--warn)' : 'var(--elec)';
+
+  const ns = document.getElementById('net-status');
+  ns.textContent = s.risk>100 ? 'SOVRACCARICO' : s.risk>80 ? 'ATTENZIONE' : 'OK';
+  ns.style.color = s.risk>100 ? 'var(--danger)' : s.risk>80 ? 'var(--warn)' : 'var(--elec)';
+
+  document.getElementById('bb-island').textContent = state.island;
+  document.getElementById('bb-sold').textContent = fmt(state.totalSold);
+
+  const giftBtn = document.getElementById('btn-gift');
+  const cd = Math.max(0, 180000 - (Date.now() - state.stats.lastGift));
+  giftBtn.disabled = cd > 0;
+  giftBtn.textContent = cd > 0 ? `🎁 ${Math.ceil(cd/1000)}s` : '🎁 Regalo!';
+
+  // Banner evento
+  const eb = document.getElementById('event-banner');
+  if (runtime.activeEvent && Date.now() < runtime.activeEvent.endTime) {
+    const rem = Math.ceil((runtime.activeEvent.endTime - Date.now())/1000);
+    eb.style.display = 'flex';
+    eb.innerHTML = `${runtime.activeEvent.name} (x${runtime.activeEvent.mult} prezzo) — ${rem}s`;
+  } else {
+    eb.style.display = 'none';
+  }
+}
+
+/* =========================================================
+   MODALI (RICERCA, UPGRADE, TERRENI, OBIETTIVI, PRESTIGIO, STATS, SETTINGS)
+   ========================================================= */
+function openModal(type) {
+  const title = document.getElementById('modal-title');
+  const body = document.getElementById('modal-body');
+  document.getElementById('modal-backdrop').classList.add('open');
+
+  if (type === 'research') {
+    title.textContent = `🔬 Albero Tecnologico (${Object.keys(state.techs).length}/${TECHS.length})`;
+    let html = `<div style="margin-bottom:10px; color:var(--rp); font-weight:700;">Punti Ricerca disponibili: ${fmt(state.rp)} RP (+${fmt(runtime.lastStats.rpRate)}/s)</div><div class="grid-cards">`;
+    for (const t of TECHS) {
+      const done = !!state.techs[t.id];
+      const canReq = !t.req || !!state.techs[t.req];
+      const canBuy = canReq && !done && state.rp >= t.cost;
+      html += `
+        <div class="tech-card ${done?'done':!canReq?'locked':''}">
+          <div>
+            <div style="display:flex; justify-content:space-between;"><b>${t.name}</b><span class="badge">${t.cat}</span></div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">${t.desc}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--rp); font-weight:700;">${done?'✅ Sbloccata':fmt(t.cost)+' RP'}</span>
+            ${!done ? `<button ${canBuy?'':'disabled'} onclick="buyTech('${t.id}')">Ricerca</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  else if (type === 'upgrades') {
+    title.textContent = '⬆️ Potenziamenti Globali';
+    let html = '<div class="grid-cards">';
+    for (const u of UPGRADES) {
+      const lvl = state.upgrades[u.id] || 0;
+      const c1 = getUpgradeCost(u, 1);
+      const c5 = getUpgradeCost(u, 5);
+      html += `
+        <div class="tech-card">
+          <div>
+            <div style="display:flex; justify-content:space-between;"><b>${u.icon} ${u.name}</b><span class="badge">Lv.${lvl}</span></div>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">${u.desc}</div>
+            <div style="font-size:11px; margin-top:4px; color:var(--elec);">Attuale: +${Math.round(lvl*u.bonusPerLvl*100)}% → Prossimo: +${Math.round((lvl+1)*u.bonusPerLvl*100)}%</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button style="flex:1" ${state.money>=c1?'':'disabled'} onclick="buyUpg('${u.id}',1)">+1 ($${fmt(c1)})</button>
+            <button style="flex:1" ${state.money>=c5?'':'disabled'} onclick="buyUpg('${u.id}',5)">+5 ($${fmt(c5)})</button>
+          </div>
+        </div>
+      `;
+    }
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  else if (type === 'land') {
+    title.textContent = '🏝️ Gestione Territori & Isole';
+    let html = '<div class="grid-cards">';
+    for (const isl of ISLANDS) {
+      const owned = state.island >= isl.id;
+      const isCur = state.island === isl.id;
+      const canBuy = state.island === isl.id - 1 && state.money >= isl.cost;
+      html += `
+        <div class="tech-card ${owned?'done':''}">
+          <div>
+            <b>${isl.name} (${isl.size}x${isl.size})</b>
+            <div style="font-size:11px; color:var(--muted); margin-top:4px;">Espande la griglia di costruzione mantenendo i tuoi edifici.</div>
+          </div>
+          ${isCur ? '<span class="badge" style="color:var(--elec)">Isola Attuale</span>' : owned ? '<span class="badge">Superata</span>' : `<button ${canBuy?'':'disabled'} onclick="buyIsland(${isl.id})">Sblocca ($${fmt(isl.cost)})</button>`}
+        </div>
+      `;
+    }
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  else if (type === 'ach') {
+    title.textContent = `🏆 Obiettivi (${Object.keys(state.ach).length}/${ACHIEVEMENTS.length})`;
+    let html = '<div class="grid-cards">';
+    for (const a of ACHIEVEMENTS) {
+      const done = !!state.ach[a.id];
+      const rew = a.reward.money ? `$${fmt(a.reward.money)}` : `${a.reward.rp} RP`;
+      html += `
+        <div class="tech-card ${done?'done':''}">
+          <div><b>${done?'🏆':'🔒'} ${a.name}</b><div style="font-size:11px; color:var(--muted); margin-top:3px;">${a.desc}</div></div>
+          <div style="font-size:11px; color:var(--money);">Premio: ${rew}</div>
+        </div>
+      `;
+    }
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  else if (type === 'stats') {
+    const s = runtime.lastStats;
+    let count = 0;
+    for (let y=0; y<state.gridSize; y++) for (let x=0; x<state.gridSize; x++) if (state.grid[y][x].b) count++;
+    title.textContent = '📊 Statistiche Economiche';
+    body.innerHTML = `
+      <div class="card">
+        <div class="stat-row"><span>Energia prodotta/s</span><span>${fmt(s.elecProd)}/s</span></div>
+        <div class="stat-row"><span>Energia venduta/s</span><span>${fmt(s.elecSold)}/s</span></div>
+        <div class="stat-row"><span>Energia non venduta/s</span><span>${fmt(s.elecUnsold)}/s</span></div>
+        <div class="stat-row"><span>Calore prodotto/s</span><span>${fmt(s.heatProd)}/s</span></div>
+        <div class="stat-row"><span>Calore convertibile/s</span><span>${fmt(s.heatConv)}/s</span></div>
+        <div class="stat-row"><span>Capacità generatori</span><span>${fmt(s.genCap)}/s</span></div>
+        <div class="stat-row"><span>Ricavo al secondo</span><span>$${fmt(s.moneyRate)}/s</span></div>
+        <div class="stat-row"><span>Ricavo al minuto</span><span>$${fmt(s.moneyRate*60)}/min</span></div>
+        <div class="stat-row"><span>Ricavo totale storico</span><span>$${fmt(state.totalMoney)}</span></div>
+        <div class="stat-row"><span>Punti ricerca/s</span><span>${fmt(s.rpRate)}/s</span></div>
+        <div class="stat-row"><span>Efficienza complessiva</span><span>${Math.round(s.eff*100)}%</span></div>
+        <div class="stat-row"><span>Edifici costruiti</span><span>${count}</span></div>
+        <div class="stat-row"><span>Guadagno offline accumulato</span><span>$${fmt(state.stats.offlineEarned)}</span></div>
+      </div>
+    `;
+  }
+
+  else if (type === 'prestige') {
+    const techCount = Object.keys(state.techs).length;
+    const gain = Math.max(0, Math.floor(Math.sqrt(state.totalMoney / 50000)) + Math.floor(techCount / 10));
+    title.textContent = '✨ Prestigio & Bonus Permanenti';
+    let html = `
+      <div class="card" style="margin-bottom:10px;">
+        <div style="font-size:12px;">Frammenti di Prestigio attuali: <b style="color:var(--money)">${state.prestige.shards} ✨</b> | Reset effettuati: <b>${state.prestige.resets}</b></div>
+        <div style="font-size:11px; color:var(--muted); margin:6px 0;">
+          <b>Cosa viene azzerato:</b> denaro, edifici, ricerche, upgrade normali e isola.<br>
+          <b>Cosa viene mantenuto:</b> Frammenti di Prestigio, bonus permanenti e obiettivi.
+        </div>
+        <button class="gold" ${techCount>=8 || gain>=1?'':'disabled'} onclick="doPrestige(${gain})">
+          ✨ Esegui Prestigio (+${gain} Frammenti)
+        </button>
+      </div>
+      <div class="grid-cards">
+    `;
+    for (const pu of PRESTIGE_UPGRADES) {
+      const lvl = state.prestige.upg[pu.id] || 0;
+      const cost = Math.floor(pu.baseCost * Math.pow(pu.costMult, lvl));
+      html += `
+        <div class="tech-card">
+          <div><b>${pu.name} (Lv.${lvl})</b><div style="font-size:11px; color:var(--muted);">${pu.desc}</div></div>
+          <button class="gold" ${state.prestige.shards>=cost?'':'disabled'} onclick="buyPrestigeUpg('${pu.id}',${cost})">Acquista (${cost} ✨)</button>
+        </div>
+      `;
+    }
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  else if (type === 'settings') {
+    title.textContent = '⚙️ Impostazioni & Salvataggio';
+    body.innerHTML = `
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" ${state.settings.sound?'checked':''} onchange="state.settings.sound=this.checked; saveGame();">
+          Abilita effetti sonori
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="saveGame(); toast('💾 Partita salvata!')">💾 Salva Ora</button>
+          <button onclick="exportSave()">📤 Esporta JSON</button>
+          <button onclick="importSave()">📥 Importa JSON</button>
+          <button class="danger" onclick="hardReset()">🗑️ Cancella Partita</button>
+        </div>
+        <textarea id="save-json" rows="4" placeholder="Stringa di salvataggio JSON..." style="width:100%; background:#0b0f14; color:#fff; border:1px solid var(--border); border-radius:6px; padding:6px; font-family:monospace; font-size:11px;"></textarea>
+      </div>
+    `;
+  }
+}
+
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+function buyTech(id) {
+  const t = TECHS.find(x=>x.id===id);
+  if (!t || state.techs[id] || state.rp < t.cost) return;
+  state.rp -= t.cost;
+  state.techs[id] = true;
+  playBeep(780, 0.1);
+  toast(`🔬 Sbloccata: ${t.name}!`, 'var(--rp)');
+  renderBuildList();
+  openModal('research');
+}
+
+function buyUpg(id, count) {
+  const u = UPGRADES.find(x=>x.id===id);
+  const cost = getUpgradeCost(u, count);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.upgrades[id] = (state.upgrades[id]||0) + count;
+  playBeep(640, 0.08);
+  openModal('upgrades');
+}
+
+function buyIsland(id) {
+  const isl = ISLANDS[id-1];
+  if (!isl || state.money < isl.cost) return;
+  state.money -= isl.cost;
+  state.island = id;
+  const oldSize = state.gridSize;
+  const newSize = isl.size;
+  const newGrid = [];
+  for (let y=0; y<newSize; y++) {
+    const row = [];
+    for (let x=0; x<newSize; x++) {
+      if (y<oldSize && x<oldSize) row.push(state.grid[y][x]);
+      else row.push({ unlocked: false, obs: Math.random()<0.25?'rock':null, b:null });
+    }
+    newGrid.push(row);
+  }
+  state.grid = newGrid;
+  state.gridSize = newSize;
+  playBeep(820, 0.15);
+  toast(`🏝️ Sbloccata ${isl.name}!`);
+  renderGrid();
+  openModal('land');
+}
+
+function doPrestige(gain) {
+  if (!confirm(`Vuoi eseguire il Prestigio e ottenere ${gain} Frammenti permanenti?`)) return;
+  const keepPrestige = JSON.parse(JSON.stringify(state.prestige));
+  keepPrestige.shards += gain;
+  keepPrestige.resets++;
+  const keepAch = JSON.parse(JSON.stringify(state.ach));
+  state = defaultState();
+  state.prestige = keepPrestige;
+  state.ach = keepAch;
+  playBeep(900, 0.25);
+  toast(`✨ Prestigio completato! +${gain} Frammenti!`, 'var(--money)');
+  saveGame();
+  renderBuildList();
+  renderGrid();
+  closeModal();
+}
+
+function buyPrestigeUpg(id, cost) {
+  if (state.prestige.shards < cost) return;
+  state.prestige.shards -= cost;
+  state.prestige.upg[id] = (state.prestige.upg[id]||0) + 1;
+  playBeep(750, 0.1);
+  openModal('prestige');
+}
+
+/* =========================================================
+   OBIETTIVI, MISSIONI, EVENTI, REGALI
+   ========================================================= */
+function checkAchievements() {
+  let buildingsCount=0, prodCount=0, hasType={};
+  for (let y=0; y<state.gridSize; y++) {
+    for (let x=0; x<state.gridSize; x++) {
+      const b = state.grid[y][x].b;
+      if (!b) continue;
+      buildingsCount++;
+      hasType[b.id] = true;
+      if (BUILDINGS[b.id].cat==='prod') prodCount++;
+    }
+  }
+  const snap = {
+    buildingsCount, prodCount, hasType,
+    totalMoney: state.totalMoney,
+    totalSold: state.totalSold,
+    techCount: Object.keys(state.techs).length,
+    elecRate: runtime.lastStats.elecProd,
+    islandUnlocked: state.island,
+    obstaclesCleared: state.stats.obstaclesCleared
+  };
+  for (const a of ACHIEVEMENTS) {
+    if (!state.ach[a.id] && a.check(snap)) {
+      state.ach[a.id] = true;
+      if (a.reward.money) state.money += a.reward.money;
+      if (a.reward.rp) state.rp += a.reward.rp;
+      toast(`🏆 Obiettivo: ${a.name}!`, 'var(--money)');
+      playBeep(880, 0.12);
+    }
+  }
+}
+
+function renderQuests() {
+  const el = document.getElementById('quests-list');
+  const qs = [
+    { txt:'Vendi 500 E', cur:state.totalSold, max:500 },
+    { txt:'Completa 3 ricerche', cur:Object.keys(state.techs).length, max:3 },
+    { txt:'Raggiungi 25 E/s', cur:runtime.lastStats.elecProd, max:25 },
+  ];
+  el.innerHTML = qs.map(q => {
+    const pct = Math.min(100, (q.cur/q.max)*100);
+    return `<div><div style="display:flex; justify-content:space-between;"><span>${q.txt}</span><span>${Math.round(pct)}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+
+function claimDailyGift() {
+  const now = Date.now();
+  if (now - state.stats.lastGift < 180000) return;
+  state.stats.lastGift = now;
+  const bonus = Math.max(80, Math.floor(runtime.lastStats.moneyRate * 30 + 60));
+  state.money += bonus;
+  state.rp += 8;
+  playBeep(700, 0.12);
+  toast(`🎁 Regalo ricevuto: +$${fmt(bonus)} e +8 RP!`, 'var(--money)');
+}
+
+function maybeTriggerEvent() {
+  if (runtime.activeEvent && Date.now() < runtime.activeEvent.endTime) return;
+  if (Math.random() < 0.008) {
+    const events = [
+      { name:'📈 Picco di Domanda Estiva', mult:1.8, dur:25000 },
+      { name:'🏭 Boom Industriale', mult:1.5, dur:30000 },
+      { name:'⚡ Crisi Energetica Globale', mult:2.2, dur:20000 },
+    ];
+    const ev = events[Math.floor(Math.random()*events.length)];
+    runtime.activeEvent = { ...ev, endTime: Date.now() + ev.dur };
+    toast(`Evento: ${ev.name} (x${ev.mult} prezzo)!`, 'var(--money)');
+  }
+}
+
+/* =========================================================
+   SALVATAGGIO & OFFLINE
+   ========================================================= */
+function saveGame() {
+  state.lastSave = Date.now();
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    document.getElementById('bb-save').textContent = new Date().toLocaleTimeString().slice(0,5);
+  } catch(e){}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    state = JSON.parse(raw);
+    const elapsed = Math.min(MAX_OFFLINE_SEC, Math.floor((Date.now() - (state.lastSave||Date.now()))/1000));
+    if (elapsed > 30) {
+      computeNetwork(0.01);
+      const offMoney = runtime.lastStats.moneyRate * elapsed * 0.6;
+      const offRp = runtime.lastStats.rpRate * elapsed * 0.6;
+      if (offMoney > 1 || offRp > 0.5) {
+        state.money += offMoney;
+        state.totalMoney += offMoney;
+        state.rp += offRp;
+        state.stats.offlineEarned += offMoney;
+        setTimeout(() => {
+          toast(`🌙 Offline (${Math.floor(elapsed/60)}m): +$${fmt(offMoney)} e +${fmt(offRp)} RP!`, 'var(--money)');
+        }, 500);
+      }
+    }
+    return true;
+  } catch(e) { return false; }
+}
+
+function exportSave() {
+  document.getElementById('save-json').value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  toast('📤 Salvataggio esportato nel box.');
+}
+
+function importSave() {
+  const val = document.getElementById('save-json').value.trim();
+  if (!val) return;
+  try {
+    const decoded = JSON.parse(decodeURIComponent(escape(atob(val))));
+    if (!decoded.grid) throw new Error();
+    state = decoded;
+    saveGame();
+    renderBuildList(); renderGrid(); renderInspector();
+    closeModal();
+    toast('📥 Salvataggio importato!');
+  } catch(e) { toast('❌ Stringa JSON non valida!', 'var(--danger)'); }
+}
+
+function hardReset() {
+  if (!confirm('Sei sicuro di voler cancellare definitivamente tutta la partita?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = defaultState();
+  saveGame();
+  renderBuildList(); renderGrid(); renderInspector();
+  closeModal();
+  toast('Nuova partita avviata.');
+}
+
+/* =========================================================
+   CONTROLLI MAPPA (PAN / ZOOM / MOBILE)
+   ========================================================= */
+function applyTransform() {
+  const world = document.getElementById('map-world');
+  world.style.transform = `translate(calc(-50% + ${runtime.panX}px), calc(-50% + ${runtime.panY}px)) scale(${runtime.zoom})`;
+}
+function zoomMap(d) {
+  runtime.zoom = Math.max(0.45, Math.min(2.0, runtime.zoom + d));
+  applyTransform();
+}
+function resetView() {
+  runtime.zoom = window.innerWidth <= 900 ? 0.72 : 1;
+  runtime.panX = 0; runtime.panY = 0;
+  applyTransform();
+}
+function toggleConnections() {
+  runtime.showConn = !runtime.showConn;
+  document.getElementById('btn-toggle-conn').classList.toggle('active', runtime.showConn);
+  drawConnections();
+}
+function toggleDrawer(side, force) {
+  const el = document.getElementById('sidebar-'+side);
+  if (typeof force === 'boolean') el.classList.toggle('mobile-open', force);
+  else el.classList.toggle('mobile-open');
+}
+
+const vp = document.getElementById('map-viewport');
+vp.addEventListener('pointerdown', e => {
+  if (e.target.closest('.cell') || e.target.closest('#map-controls')) return;
+  runtime.dragging = true;
+  runtime.dragStartX = e.clientX; runtime.dragStartY = e.clientY;
+  runtime.startPanX = runtime.panX; runtime.startPanY = runtime.panY;
+});
+window.addEventListener('pointermove', e => {
+  if (!runtime.dragging) return;
+  runtime.panX = runtime.startPanX + (e.clientX - runtime.dragStartX);
+  runtime.panY = runtime.startPanY + (e.clientY - runtime.dragStartY);
+  applyTransform();
+});
+window.addEventListener('pointerup', () => runtime.dragging = false);
+vp.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomMap(e.deltaY < 0 ? 0.1 : -0.1);
+}, { passive: false });
+
+/* =========================================================
+   AVVIO & LOOP PRINCIPALE
+   ========================================================= */
+if (!loadGame()) state = defaultState();
+resetView();
+renderBuildList();
+renderGrid();
+renderInspector();
+computeNetwork(0.01);
+updateHUD();
+
+let tickCount = 0;
+setInterval(() => {
+  const now = Date.now();
+  const dt = Math.min(1, (now - runtime.lastTick) / 1000);
+  runtime.lastTick = now;
+
+  computeNetwork(dt);
+  updateHUD();
+  maybeTriggerEvent();
+
+  tickCount++;
+  if (tickCount % 4 === 0) {
+    checkAchievements();
+    renderQuests();
+    drawConnections();
+    if (runtime.selectedCell) renderInspector();
+  }
+  if (tickCount % 40 === 0) saveGame();
+}, TICK_MS);
+</script>
+</body>
+</html>
